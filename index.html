@@ -240,6 +240,12 @@ summary:hover{color:var(--ink)}
 .wtbl td{padding:4px 2px;border-top:1px solid var(--line)}.wtbl td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .wtbl button{all:unset;cursor:pointer;color:var(--ink)}.wtbl button:hover{color:var(--focus)}
 .wtbl .ic{width:20px;height:20px;vertical-align:middle}
+.windrow{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px;font-family:Archivo,sans-serif;font-size:11.5px;text-align:center}
+.windrow span{display:flex;flex-direction:column;padding:4px 0;border-radius:6px;background:rgba(255,255,255,.04);font-variant-numeric:tabular-nums}.windrow b{font-size:15px;line-height:1.1;color:#f2dd6b}.windrow small{color:var(--mute);font-size:10px}
+#ovpop{position:fixed;left:16px;top:66px;z-index:6;padding:10px 12px;width:min(320px,calc(100vw - 32px));font-size:13px;color:var(--mute)}
+#ovpop h5{margin:0 0 6px;font-size:11.5px;color:var(--ink)}.ck{display:flex;align-items:center;gap:8px;min-height:30px;color:var(--ink);cursor:pointer}.ck input{width:16px;height:16px;accent-color:#7cc8ff}
+.astro.sat{color:#fff}.satd{width:8px;height:8px;background:#fff;transform:rotate(45deg);box-shadow:0 0 10px 3px rgba(255,255,255,.6)}
+.tab{font-size:12px}.tab[aria-selected=false] span{display:none}
 @media(max-width:980px){#side{width:290px}}
 @media(max-width:720px){
  header{right:16px;padding:6px 8px}.tchip span{display:none}.ibtn{min-width:30px;padding:0 6px}.sep{display:none}
@@ -289,6 +295,7 @@ body.lo .mk b{animation:none}body.lo #balloon.open{animation:none}
     <button class="ibtn" id="breset" type="button" title="Voltar à visão geral (R)">⟲</button>
     <button class="ibtn" id="bbrief" type="button" hidden title="Boletim global por IA">IA</button>
     <button class="ibtn" id="bq" type="button" aria-pressed="false" title="Modo leve para computadores simples (Q)">⚡</button>
+    <button class="ibtn" id="bov" type="button" aria-expanded="false" aria-controls="ovpop" title="Camadas: correntes, vento, rios, rotas, crepúsculos, satélites (V)">◫</button>
     <button class="ibtn" id="bleg" type="button" aria-expanded="false" aria-controls="legpop" title="Legenda e atalhos">?</button>
   </div>
   <div class="hdet" id="hdet" hidden>
@@ -297,10 +304,12 @@ body.lo .mk b{animation:none}body.lo #balloon.open{animation:none}
     <small id="srcst"></small>
   </div>
 </header>
+<div id="ovpop" class="glass" hidden></div>
 <div id="legpop" class="glass" hidden>
   <h5 style="margin-top:0">Gravidade dos eventos e alertas</h5><div class="legend" id="legend"></div>
   <h5 id="lgt">Camada</h5><div class="scale" id="lgs"></div><div class="scl" id="lgl"></div>
   <h5>Sistemas</h5><div class="legend" id="legend2"></div>
+  <h5>Camadas de águas e céu</h5><div class="legend"><span><span class="sq" style="background:#7fe6ff"></span>correntes (comprimento = velocidade)</span><span><span class="sq" style="background:#6ebeff"></span>rios e estações de vazão</span><span><span class="sq" style="background:#ffd696"></span>rotas e passagens marítimas</span><span><span class="sq" style="background:#ffd68c"></span>terminador</span><span><span class="sq" style="background:#7a8ce0"></span>crepúsculos civil, náutico e astronômico</span><span><span class="sq" style="background:#fff"></span>satélites e trajetória</span></div>
   <dl><dt><kbd>/</kbd></dt><dd>buscar Estado, país ou evento</dd><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>item anterior / próximo da lista</dd><dt><kbd>Enter</kbd></dt><dd>abrir o 1º resultado da busca</dd>
   <dt><kbd>C</kbd></dt><dd>trocar a camada de tempo</dd><dt><kbd>T</kbd> <kbd>O</kbd> <kbd>F</kbd> <kbd>A</kbd></dt><dd>tour · órgãos · fenômenos · auroras</dd><dt><kbd>R</kbd> <kbd>L</kbd></dt><dd>visão geral · recolher painel</dd><dt><kbd>Q</kbd></dt><dd>modo leve</dd><dt>clique num ponto</dt><dd>ficha do tempo do Estado</dd><dt>clique no país</dt><dd>ficha do país</dd><dt><kbd>Esc</kbd></dt><dd>fechar balão</dd></dl>
 </div>
@@ -311,6 +320,7 @@ body.lo .mk b{animation:none}body.lo #balloon.open{animation:none}
       <button class="tab" role="tab" id="tabC" aria-selected="true" aria-controls="paneC">Eventos <span id="nC"></span></button>
       <button class="tab" role="tab" id="tabE" aria-selected="false" aria-controls="paneE">Sistemas <span id="nE"></span></button>
       <button class="tab" role="tab" id="tabS" aria-selected="false" aria-controls="paneS">Estados <span id="nS"></span></button>
+      <button class="tab" role="tab" id="tabW" aria-selected="false" aria-controls="paneW">Águas <span id="nW"></span></button>
       <button class="tab" role="tab" id="tabK" aria-selected="false" aria-controls="paneK">Céu</button>
     </div>
     <button class="ibtn" id="bcol" type="button" aria-expanded="true" aria-controls="sbody" title="Recolher painel (L)">–</button>
@@ -326,6 +336,7 @@ body.lo .mk b{animation:none}body.lo #balloon.open{animation:none}
     <ol class="list" id="paneC" role="tabpanel" aria-labelledby="tabC"></ol>
     <ol class="list" id="paneE" role="tabpanel" aria-labelledby="tabE" hidden></ol>
     <ol class="list" id="paneS" role="tabpanel" aria-labelledby="tabS" hidden></ol>
+    <ol class="list" id="paneW" role="tabpanel" aria-labelledby="tabW" hidden></ol>
     <div class="sky" id="paneK" role="tabpanel" aria-labelledby="tabK" hidden></div>
   </div>
 </aside>
@@ -341,17 +352,20 @@ body.lo .mk b{animation:none}body.lo #balloon.open{animation:none}
 
 <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.46.2/dist/globe.gl.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/satellite.js@5.0.0/dist/satellite.min.js"></script>
 <script>
 {
 const SEV={4:{n:'Extrema',c:'#ff4d3d'},3:{n:'Alta',c:'#ff9a2e'},2:{n:'Moderada',c:'#f2cf4a'},1:{n:'Baixa',c:'#7cc8ff'}};
 const TYP={'Fenômeno climático':{c:'#ffb36b',g:'fen'},'Indicador climático':{c:'#f7d774',g:'fen'},'Organização internacional':{c:'#a7b8ff',g:'org'},'Serviço meteorológico':{c:'#6cb8ff',g:'org'},
- 'Centro de ciclones':{c:'#7fe0c7',g:'org'},'Defesa civil':{c:'#9fd4a6',g:'org'},'Monitoramento sísmico':{c:'#dcbb82',g:'org'},'Vulcanologia':{c:'#e58ad6',g:'org'},'Clima espacial':{c:'#b98cf0',g:'org'}};
+ 'Centro de ciclones':{c:'#7fe0c7',g:'org'},'Defesa civil':{c:'#9fd4a6',g:'org'},'Monitoramento sísmico':{c:'#dcbb82',g:'org'},'Vulcanologia':{c:'#e58ad6',g:'org'},'Clima espacial':{c:'#b98cf0',g:'org'},'Navegação':{c:'#ffd696',g:'org'},'Hidrologia':{c:'#6ebeff',g:'org'},'Oceanografia':{c:'#7fe6ff',g:'org'},'Astronomia':{c:'#d6c2ff',g:'org'}};
 const typ=t=>TYP[t]||{c:'#c0c8d8',g:'org'};
 /* glifos das categorias (traço sobre o disco colorido) */
 const GL={'Terremoto':'<path d="M1 12h4l2-6 3 12 3-9 2 3h8"/>','Vulcão':'<path d="M3 21l6-11h6l6 11zM10 6l2-4 2 4"/>','Ciclone tropical':'<path d="M12 12m-2.5 0a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0M12 3c-5 0-9 3-9 7M12 21c5 0 9-3 9-7"/>',
  'Tempestade severa':'<path d="M13 2L5 14h6l-2 8 8-12h-6z"/>','Inundação':'<path d="M2 15c3 0 3 2 6 2s3-2 6-2 3 2 6 2M2 20c3 0 3 2 6 2s3-2 6-2 3 2 6 2M12 3l-4 6a4 4 0 1 0 8 0z"/>','Seca':'<path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
  'Incêndio florestal':'<path d="M12 22c4 0 7-3 7-7 0-5-5-7-5-12-3 2-5 5-5 8-1-1-2-2-2-4-2 2-2 5-2 8 0 4 3 7 7 7z"/>','Gelo marinho / iceberg':'<path d="M12 2v20M3 7l18 10M21 7L3 17"/>',
- 'Alerta meteorológico':'<path d="M12 3l10 18H2zM12 10v5M12 18v.5"/>','Poeira e fumaça':'<path d="M3 8h13a3 3 0 1 0-3-3M3 13h17a3 3 0 1 1-3 3M3 18h8"/>','Deslizamento':'<path d="M3 20h18L9 6z"/>'};
+ 'Alerta meteorológico':'<path d="M12 3l10 18H2zM12 10v5M12 18v.5"/>','Poeira e fumaça':'<path d="M3 8h13a3 3 0 1 0-3-3M3 13h17a3 3 0 1 1-3 3M3 18h8"/>','Deslizamento':'<path d="M3 20h18L9 6z"/>','Cheia de rio':'<path d="M2 9c3 0 3 2 6 2s3-2 6-2 3 2 6 2M2 15c3 0 3 2 6 2s3-2 6-2 3 2 6 2M12 2v4"/>','Vazante de rio':'<path d="M2 16c3 0 3 2 6 2s3-2 6-2 3 2 6 2M12 4v8M8 8l4 4 4-4"/>',
+ 'Mar agitado':'<path d="M2 17c2-6 6-9 10-9-2 2-2 6 1 7 3 1 6-1 9-3M2 21h20"/>','Navegação':'<path d="M3 15h18l-3 5H6zM12 3v12M12 4l6 7h-6"/>','Bólido':'<path d="M18 6l-9 9M15 3l-4 4M21 9l-4 4M8 16m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/>',
+ 'Clima espacial':'<path d="M12 12m-4 0a4 4 0 1 0 8 0a4 4 0 1 0-8 0M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3"/>','Chuva de meteoros':'<path d="M4 4l6 6M10 3l5 5M3 10l5 5M17 14m-3 0a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/>'};
 const glyph=c=>`<svg viewBox="0 0 24 24">${GL[c]||GL['Alerta meteorológico']}</svg>`;
 const ALERT='Alerta meteorológico';
 const QSAVED=(()=>{try{return localStorage.getItem('gc-q')}catch(e){return null}})();
@@ -438,7 +452,7 @@ function solsticeNear(from=new Date()){const targets=[[0,'Equinócio de março']
   let t=from.valueOf();let l0=lon(new Date(t));for(let i=1;i<=400&&out.length<2;i++){const t1=from.valueOf()+i*DAYMS,l1=lon(new Date(t1));for(const [v,n] of targets){const cr=v===0?(l0>350&&l1<10):(l0<v&&l1>=v);if(cr){let a=t1-DAYMS,b=t1;for(let k=0;k<20;k++){const m=(a+b)/2,lm=lon(new Date(m));if(v===0?lm>180:lm<v)a=m;else b=m}out.push({n,t:new Date(b)})}}l0=l1}return out}
 
 /* ================= estado ================= */
-const K={c:{store:new Map(),sig:new Map(),marks:new Map(),items:new Map()},e:{store:new Map(),sig:new Map(),marks:new Map(),items:new Map()},p:{store:new Map(),items:new Map()},s:{store:new Map(),items:new Map()}};
+const K={c:{store:new Map(),sig:new Map(),marks:new Map(),items:new Map()},e:{store:new Map(),sig:new Map(),marks:new Map(),items:new Map()},p:{store:new Map(),items:new Map()},s:{store:new Map(),items:new Map()},w:{store:new Map(),items:new Map()}};
 const evObjs=new Map(),arcObjs=new Map(),changes=new Map();
 let focus=null,hlIdx=-1,lastMeta=null,tab='c',AG=null,PV=null,PVp=null,SP=null,layer='t';
 const filt={q:'',reg:'',tipo:'',pc:'',sev:new Set([1,2,3,4]),org:true,fen:true,aur:true};
@@ -467,7 +481,7 @@ function normE(r){
 /* ================= tempo: acesso aos dados ================= */
 const cellOf=s=>AG&&AG.cel?AG.cel[s.c]:null;
 const hourIdx=cel=>{if(!cel)return 0;const t=cel.t||(cel.H&&cel.H.t)||[];return Math.max(0,Math.min(t.length-1,Math.floor((Date.now()-new Date(cel.t0))/36e5)))};
-function nowOf(s){const c=cellOf(s);if(!c||!c.t||!c.t.length)return null;const i=hourIdx(c);return{t:c.t[i]/10,s:AG.sym[c.s[i]]||'',p:(c.p[i]||0)/10,w:(c.w[i]||0)/10*3.6,q:c.q?c.q[0]:null,qe:c.q?c.q[1]:null,pm25:c.q?c.q[2]:null,pm10:c.q?c.q[3]:null,i}}
+function nowOf(s){const c=cellOf(s);if(!c||!c.t||!c.t.length)return null;const i=hourIdx(c);return{t:c.t[i]/10,s:AG.sym[c.s[i]]||'',p:(c.p[i]||0)/10,w:(c.w[i]||0)/10*3.6,...(()=>{const q=(AR&&AR.q&&AR.q[s.c])||c.q;return{q:q?q[0]:null,qe:q?q[1]:null,pm25:q?q[2]:null,pm10:q?q[3]:null}})(),i}}
 function layerVal(s){const n=nowOf(s);if(!n)return null;return layer==='t'?n.t:layer==='p'?n.p:layer==='w'?n.w:layer==='q'?n.q:layer==='s'?n.s:null}
 function layerColor(s){const v=layerVal(s);if(v===null||v===undefined)return null;return layer==='s'?wxGroupColor(v):COLF[layer](v)}
 const tz=s=>{try{return new Intl.DateTimeFormat('pt-BR',{timeZone:s.tz,hour:'2-digit',minute:'2-digit'})}catch(e){return null}};
@@ -484,17 +498,17 @@ const globe=Globe({animateIn:false})($('#globe'))
   .htmlElementVisibilityModifier((e,v)=>e.classList.toggle('hid',!v))
   .pointAltitude(p=>p.alt).pointRadius(p=>p.r).pointColor(p=>p.col).pointResolution(LO?6:16).pointsTransitionDuration(LO?0:900)
   .pointLabel(p=>p.lab?`<div style="font:13px Archivo,sans-serif;max-width:270px;background:rgba(5,8,14,.94);padding:7px 10px;border-radius:8px;border:1px solid rgba(160,180,220,.2);color:#e9edf5">${p.lab}</div>`:'')
-  .onPointClick(p=>{if(p.kind==='ev')openFocus('c',p.cid,p.idx);else if(p.kind==='pil')openFocus('c',p.cid);else if(p.kind==='pre')openFocus('e',p.eid)})
+  .onPointClick(p=>{if(p.kind==='w'){openFocus('w',p.wid);return}if(p.kind==='ev')openFocus('c',p.cid,p.idx);else if(p.kind==='pil')openFocus('c',p.cid);else if(p.kind==='pre')openFocus('e',p.eid)})
   .arcColor(a=>a.cols).arcStroke(a=>a.w).arcAltitudeAutoScale(a=>a.auto)
   .arcDashLength(a=>a.dl).arcDashGap(a=>a.dg).arcDashInitialGap(()=>Math.random()).arcDashAnimateTime(a=>LO?0:a.t).arcsTransitionDuration(LO?0:600)
   .arcLabel(a=>`<div style="font:13px Archivo,sans-serif;background:rgba(5,8,14,.94);padding:6px 9px;border-radius:8px;color:#e9edf5">${esc(a.r)}</div>`)
   .ringColor(r=>t=>hexA(r.c,(1-t)*.75)).ringMaxRadius(r=>r.max).ringPropagationSpeed(1.4).ringRepeatPeriod(r=>r.per).ringAltitude(0.003)
   .polygonAltitude(0.0035).polygonSideColor(()=>'rgba(0,0,0,0)').polygonStrokeColor(()=>'rgba(220,230,255,.16)').polygonCapColor(()=>'rgba(0,0,0,0)')
-  .pathPoints(p=>p.pts).pathPointLat(p=>p[0]).pathPointLng(p=>p[1]).pathColor(p=>p.col).pathStroke(p=>p.w).pathDashLength(0.02).pathDashGap(0.008).pathDashAnimateTime(LO?0:30000).pathPointAlt(0.006).pathTransitionDuration(0)
+  .pathPoints(p=>p.pts).pathPointLat(p=>p[0]).pathPointLng(p=>p[1]).pathPointAlt(p=>p[2]??0.006).pathColor(p=>p.col).pathStroke(p=>p.w??null).pathDashLength(p=>p.dl??0.02).pathDashGap(p=>p.dg??0.008).pathDashAnimateTime(p=>LO?0:(p.dt??30000)).pathLabel(p=>p.lab?`<div style="font:12.5px Archivo,sans-serif;background:rgba(5,8,14,.94);padding:5px 8px;border-radius:7px;color:#e9edf5">${esc(p.lab)}</div>`:'').pathTransitionDuration(0)
   .particlesList(g=>g.pts).particlesColor(g=>g.col).particlesSize(g=>g.size*(LO?2:3)).particlesSizeAttenuation(true).particleAltitude(p=>p.alt||0.004)
   .particleLabel(p=>p.st?stateLabel(p.st):'')
   .onParticleClick(p=>{if(p.st)openFocus('s',p.st.id)})
-  .onGlobeClick(()=>closeFocus());
+  .onGlobeClick(co=>{if(focus){closeFocus();return}oceanClick(co)});
 try{globe.renderer().setPixelRatio(Math.min(devicePixelRatio||1,LO?1:2))}catch(e){}
 try{globe.lineHoverPrecision(0.6)}catch(e){}
 const ctrl=globe.controls();ctrl.autoRotate=true;ctrl.autoRotateSpeed=0.22;
@@ -606,6 +620,7 @@ function related(){
   if(focus.k==='c'){s.c.add(focus.id);entsOf(focus.id).forEach(e=>s.e.add(e.id))}
   else if(focus.k==='p'){crisesOfP(focus.id).forEach(c=>{s.c.add(c.id);entsOf(c.id).forEach(e=>s.e.add(e.id))})}
   else if(focus.k==='s'){const st=K.s.store.get(focus.id);if(st)crisesOfS(st).forEach(c=>{s.c.add(c.id);entsOf(c.id).forEach(e=>s.e.add(e.id))})}
+  else if(focus.k==='w'){if(K.c.store.has('d-'+focus.id))s.c.add('d-'+focus.id)}
   else{s.e.add(focus.id);(K.e.store.get(focus.id)?.crises||[]).forEach(id=>s.c.add(id))}
   return s;
 }
@@ -639,12 +654,12 @@ function tempTags(){
   if(sts.length>70){sts=[...sts].sort((a,b)=>(b.area||0)-(a.area||0)).slice(0,70);if(focus.k==='s'&&!sts.some(s=>s.id===focus.id))sts.push(K.s.store.get(focus.id))}
   return sts.map(s=>{let d=tkPool.get(s.id);if(!d){const el=document.createElement('button');el.type='button';el.className='tk';el.addEventListener('click',ev=>{ev.stopPropagation();openFocus('s',s.id)});el.addEventListener('pointerdown',ev=>ev.stopPropagation());d={lat:s.lat,lng:s.lng,alt:0.012,el};tkPool.set(s.id,d)}
     const n=nowOf(s);d.el.style.setProperty('--t',n?COLF.t(n.t):'#888');d.el.innerHTML=`${n?tfmt(n.t):'–'}<span class="tip">${esc(s.n)} · ${esc(n?wxText(n.s):'')}</span>`;d.el.style.outline=focus.k==='s'&&focus.id===s.id?'2px solid #fff':'';return d})}
-let pending={html:false,sub:false},htmlSig='';
+let pending={html:false,sub:false},pathSig='',htmlSig='',HTMLARR=[],satN=0,ovSig='',ovCache=[],wpSig='',wpCache=[];
 function flush(){
   wake();if(idxDirty&&K.p.store.size)rebuildIdx();
   const R=related();
   const tags=tempTags(),hsig=tags.length+':'+(tags[0]&&tags[0].el.textContent)+(focus&&focus.id);
-  if(pending.html||hsig!==htmlSig){htmlSig=hsig;globe.htmlElementsData([...K.c.marks.values(),...K.e.marks.values()].map(m=>m.datum).concat([astroD.sun,astroD.moon],tags));setTimeout(()=>{const p=globe.pointOfView();globe.pointOfView({lat:p.lat,lng:p.lng+1e-6,altitude:p.altitude})},60)}
+  const sats=satData();if(pending.html||hsig!==htmlSig||sats.length!==satN){htmlSig=hsig;satN=sats.length;HTMLARR=[...K.c.marks.values(),...K.e.marks.values()].map(m=>m.datum).concat([astroD.sun,astroD.moon],tags,sats);globe.htmlElementsData(HTMLARR);setTimeout(()=>{const p=globe.pointOfView();globe.pointOfView({lat:p.lat,lng:p.lng+1e-6,altitude:p.altitude})},60)}
   const visCs=[...K.c.store.values()].filter(visC);
   const pillars=visCs.filter(c=>c.categoria!==ALERT||c.severidade>=3).map(c=>{const m=K.c.marks.get(c.id);m.pil=m.pil||{kind:'pil',cid:c.id};Object.assign(m.pil,{lat:c.lat,lng:c.lng,alt:0.015+c.severidade*0.022,r:0.28,
     col:hexA(SEV[c.severidade].c,R&&!R.c.has(c.id)?.22:.5),lab:`<b>${esc(c.titulo)}</b><br>${esc(SEV[c.severidade].n)} · ${esc(c.categoria)}`});return m.pil});
@@ -658,10 +673,13 @@ function flush(){
         links.push({startLat:e.lat,startLng:e.lng,endLat:c.lat,endLng:c.lng,r:`${e.sigla} → ${c.titulo}`,cols:[hexA(t,.9),hexA(t,.25)],w:.32,auto:.25,dl:.08,dg:.04,t:3600})}
     }
   }
-  globe.pointsData([...pillars,...evs,...pres]);
+  const wsig=[ov.rios,ov.rotas,ov.corr,RV&&RV.atualizado,NV&&NV.atualizado].join('|');if(wsig!==wpSig){wpSig=wsig;wpCache=waterPoints()}
+  globe.pointsData([...pillars,...evs,...pres,...wpCache]);
   globe.arcsData([...visCs.flatMap(c=>R&&R.c.has(c.id)?(arcObjs.get(c.id)||[]):[]),...links]);
   const paths=[];if(R)for(const id of R.c){const c=K.c.store.get(id);if(c&&c.area.length>2)paths.push({pts:[...c.area,c.area[0]],col:[SEV[c.severidade].c,hexA(SEV[c.severidade].c,.4)],w:0.6})}
-  globe.pathsData(paths);
+  const osig=[ov.corr,ov.vento,ov.rios,ov.rotas,ov.crep,ov.sat,MC&&MC.atualizado,MV&&MV.atualizado,AG&&AG.atualizado,GEO_R&&GEO_R.length,GEO_L&&GEO_L.length,SATS.length,Math.floor(Date.now()/6e4),hourIdx(AG&&AG.cel&&AG.cel[0])].join('|');
+  if(osig!==ovSig){ovSig=osig;ovCache=overlayPaths().map(o=>({...o,pts:o.alt?o.pts.map(q=>[q[0],q[1],o.alt]):o.pts}))}
+  const psig=osig+'#'+paths.map(x=>x.pts.length+':'+x.pts[0]).join(',');if(psig!==pathSig){pathSig=psig;globe.pathsData([...paths,...ovCache])}
   globe.ringsData(visCs.filter(c=>(!LO&&c.severidade>=4&&c.categoria!==ALERT)||(focus&&focus.k==='c'&&focus.id===c.id)).map(c=>({lat:c.lat,lng:c.lng,c:SEV[c.severidade].c,max:focus&&focus.id===c.id?5:3,per:focus&&focus.id===c.id?900:1800})));
   pending={html:false,sub:false};paint();tint();particles();renderIndex();renderLists();
 }
@@ -799,8 +817,8 @@ let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{
 for(const [id,key] of [['#borg','org'],['#bfen','fen'],['#baur','aur']])$(id).addEventListener('click',e=>{filt[key]=!filt[key];e.currentTarget.setAttribute('aria-pressed',filt[key]);if(key==='aur')particles(true);flush()});
 try{const l=localStorage.getItem('gc-layer');if(l!==null&&[...$('#layer').options].some(o=>o.value===l)){layer=l;$('#layer').value=l}}catch(e){}
 $('#layer').addEventListener('change',e=>{layer=e.target.value;try{localStorage.setItem('gc-layer',layer)}catch(_){}particles(true);flush()});
-function setTab(t){tab=t;for(const [x,id] of [['c','C'],['e','E'],['s','S'],['k','K']]){$('#tab'+id).setAttribute('aria-selected',t===x);$('#pane'+id).hidden=t!==x}$('#sevchips').hidden=t!=='c';$('#etipo').hidden=t!=='e';$('#pcont').hidden=t!=='s';$('#reg').hidden=t==='s'||t==='k';$('#tools').hidden=t==='k';if(t==='s'){paneSMode='';renderStatesPane()}if(t==='k')renderSky()}
-$('#tabC').addEventListener('click',()=>setTab('c'));$('#tabE').addEventListener('click',()=>setTab('e'));$('#tabS').addEventListener('click',()=>setTab('s'));$('#tabK').addEventListener('click',()=>setTab('k'));
+function setTab(t){tab=t;for(const [x,id] of [['c','C'],['e','E'],['s','S'],['w','W'],['k','K']]){$('#tab'+id).setAttribute('aria-selected',t===x);$('#pane'+id).hidden=t!==x}$('#sevchips').hidden=t!=='c';$('#etipo').hidden=t!=='e';$('#pcont').hidden=t!=='s';$('#reg').hidden=t==='s'||t==='k'||t==='w';$('#tools').hidden=t==='k';if(t==='w')renderWaterPane();if(t==='s'){paneSMode='';renderStatesPane()}if(t==='k')renderSky()}
+$('#tabC').addEventListener('click',()=>setTab('c'));$('#tabE').addEventListener('click',()=>setTab('e'));$('#tabS').addEventListener('click',()=>setTab('s'));$('#tabK').addEventListener('click',()=>setTab('k'));$('#tabW').addEventListener('click',()=>setTab('w'));
 function toggleSide(v){const s=$('#side'),on=v??!s.classList.contains('show');s.classList.toggle('show',on);$('#toggle').setAttribute('aria-expanded',on)}
 $('#toggle').addEventListener('click',()=>toggleSide());
 
@@ -831,7 +849,7 @@ addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(e.key==='/'){e.preventDefault();collapse(false);if(tab==='k')setTab('s');$('#q').focus()}
   else if(e.key==='ArrowRight'){e.preventDefault();step(1)}else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}
-  else if(k==='t')$('#btour').click();else if(k==='o')$('#borg').click();else if(k==='f')$('#bfen').click();else if(k==='a')$('#baur').click();
+  else if(k==='t')$('#btour').click();else if(k==='o')$('#borg').click();else if(k==='f')$('#bfen').click();else if(k==='a')$('#baur').click();else if(k==='v')$('#bov').click();
   else if(k==='c'){const sel=$('#layer');sel.selectedIndex=(sel.selectedIndex+1)%sel.options.length;sel.dispatchEvent(new Event('change'))}
   else if(k==='r')resetView();else if(k==='l')collapse();else if(k==='q')$('#bq').click();
 });
@@ -888,6 +906,7 @@ function renderSky(){
    <div class="row"><span>Raios X solares (classe atual)</span><span>${SP&&SP.raiosx?esc(SP.raiosx.current_class||'—'):'—'}${SP&&SP.raiosx&&SP.raiosx.max_class?` · pico recente ${esc(SP.raiosx.max_class)}`:''}</span></div>
    <div class="row"><span>Manchas solares (média mensal)</span><span>${ss?esc(nf(ss.ssn,1))+' em '+esc(ss['time-tag']):'—'}</span></div>
    <div class="row"><span>Auroras visíveis a partir de</span><span>${aurLat!==null?`~${aurLat}° de latitude`:'—'}</span></div>
+   ${skyExtras()}
    <h4>Próximos fenômenos no céu</h4>
    ${evs.map(e=>`<div class="row"><span><b>${esc(e.n)}</b><br><small style="color:var(--mute)">${esc(e.d)}</small>${e.u?` <a class="lnk" href="${esc(e.u)}" target="_blank" rel="noopener">fonte</a>`:''}</span><span>${esc(e.t.toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:e.t.getFullYear()!==now.getFullYear()?'numeric':undefined}).replace('.',''))}<br><small style="color:var(--mute)">${esc(e.t.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}))}</small></span></div>`).join('')}
    <p style="color:var(--mute);font-size:12px;margin-top:10px">Fases da Lua, solstícios e posições do Sol e da Lua são calculados neste navegador, no seu fuso horário. Clique num Estado para ver o nascer e o pôr do Sol e da Lua lá.</p>`;
@@ -954,10 +973,12 @@ function renderBalloon(){
      ${PV?`<h4>Próximas 24 horas</h4>${hoursChart(s,PV)}`:'<h4>Próximas horas e dias</h4><p class="stamp">Carregando a previsão detalhada…</p>'}
      ${PV?`<h4>Próximos dias</h4>${daysList(s)}`:''}
      <h4>Sol e Lua em ${esc(s.n)}</h4>${astroBox(s)}
+     ${stateExtras(s)}
      ${cs.length?`<h4>Alertas e eventos que afetam ou estão perto</h4><div class="ents">${cs.slice(0,20).map(evChip).join('')}</div>`:''}
      ${aiBox('s'+s.id)}
      <details><summary>Fontes e notas</summary><ol class="src"><li><a href="https://api.met.no/weatherapi/locationforecast/2.0/documentation" target="_blank" rel="noopener">MET Norway — Locationforecast (modelos ECMWF e nórdicos)</a></li><li><a href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener">Open-Meteo — qualidade do ar (CAMS)</a></li><li><a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth — limites dos Estados</a></li></ol><p>O ponto do Estado é o seu centro geográfico; Estados muito pequenos vizinhos podem compartilhar a mesma previsão. *Pressão e nuvens referem-se à hora da última coleta. Sol e Lua calculados neste navegador.</p></details></div>`;
     if(PV)drawChart(s);else loadPV();
+  }else if(k==='w'){const it=K.w.store.get(focus.id);if(!it)return;bal.innerHTML=waterBalloon(it);
   }else if(k==='p'){const p=K.p.store.get(focus.id);if(!p)return;const cs=crisesOfP(p.n).sort((a,b)=>b.severidade-a.severidade);const r=cs.reduce((m,c)=>Math.max(m,c.severidade),0);
     bal.style.setProperty('--c',r?SEV[r].c:'#8a95ad');const em=new Map();cs.forEach(c=>entsOf(c.id).forEach(e=>em.set(e.id,e)));const ents=[...em.values()];
     const sts=(BYA2.get(p.a2)||[]).map(s=>({s,n:nowOf(s)})).filter(x=>x.n);const byT=[...sts].sort((a,b)=>b.n.t-a.n.t);const rain=sts.filter(x=>x.n.p>=0.2).length;
@@ -992,6 +1013,7 @@ function renderBalloon(){
   bal.querySelectorAll('[data-ent]').forEach(b=>b.addEventListener('click',()=>openFocus('e',b.dataset.ent)));
   bal.querySelectorAll('[data-cri]').forEach(b=>b.addEventListener('click',()=>openFocus('c',b.dataset.cri)));
   bal.querySelectorAll('[data-st]').forEach(b=>b.addEventListener('click',()=>openFocus('s',b.dataset.st)));
+  bal.querySelectorAll('[data-w]').forEach(b=>b.addEventListener('click',()=>openFocus('w',b.dataset.w)));
   const ab=bal.querySelector('[data-ai]');if(ab)ab.addEventListener('click',()=>askAI(focus.k,focus.id));
 }
 function loadPV(){if(PVp)return PVp;PVp=fetch('previsao.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{PV=j;if(focus&&focus.k==='s'){const sc=bal.querySelector('.bb')?.scrollTop||0;renderBalloon();const bb=bal.querySelector('.bb');if(bb)bb.scrollTop=sc}}).catch(()=>{PVp=null});return PVp}
@@ -999,7 +1021,7 @@ function openFocus(k,id,idx=-1){
   const v=K[k].store.get(id);if(!v)return;const same=focus&&focus.k===k&&focus.id===id;focus={k,id};hlIdx=idx;stopAuto();if(!same)tlAll=false;bal.classList.remove('mini');
   bal.classList.remove('fresh','open');void bal.offsetWidth;renderBalloon();bal.classList.add('open');
   const e=k==='c'&&idx>=0?v.eventos[idx]:null;
-  globe.pointOfView({lat:e&&e.lat!==null?e.lat:v.lat,lng:e&&e.lng!==null?e.lng:v.lng,altitude:idx>=0?1.05:(k==='e'?1.9:k==='p'?2.1:k==='s'?1.25:1.5)},LO?900:1400);
+  globe.pointOfView({lat:e&&e.lat!==null?e.lat:v.lat,lng:e&&e.lng!==null?e.lng:v.lng,altitude:idx>=0?1.05:(k==='e'?1.9:k==='p'?2.1:k==='s'?1.25:k==='w'?1.6:1.5)},LO?900:1400);
   flush();
 }
 function closeFocus(){if(!focus)return;focus=null;bal.classList.remove('open');flush();idle()}
@@ -1050,6 +1072,232 @@ $('#bbrief').addEventListener('click',async()=>{
   try{await SAMPLE(prompt,{modelTier:'quick',onText:({text})=>{out.textContent=text}})}catch(e){out.textContent='Boletim indisponível agora.'}
 });
 
+/* ================= v2: águas, navegação, céu profundo ================= */
+let MV=null,MC=null,RV=null,NV=null,CEU=null,AR=null,GEO_R=null,GEO_L=null,EVRAW=[];
+const OVK='gc-ov';const ov=Object.assign({corr:true,vento:false,rios:true,rotas:false,crep:true,sat:true},(()=>{try{return JSON.parse(localStorage.getItem(OVK)||'{}')}catch(e){return{}}})());
+const saveOv=()=>{try{localStorage.setItem(OVK,JSON.stringify(ov))}catch(e){}};
+const DEG=Math.PI/180;
+function dest(lat,lng,brg,km){const d=km/6371,b=brg*DEG,p1=lat*DEG,l1=lng*DEG;const p2=Math.asin(Math.sin(p1)*Math.cos(d)+Math.cos(p1)*Math.sin(d)*Math.cos(b));const l2=l1+Math.atan2(Math.sin(b)*Math.sin(d)*Math.cos(p1),Math.cos(d)-Math.sin(p1)*Math.sin(p2));return[p2/DEG,((l2/DEG+540)%360)-180]}
+const ARROWS='↓↙←↖↑↗→↘';const arrowTo=deg=>ARROWS[Math.round((((deg+180)%360)+360)%360/45)%8];/* seta apontando para onde o vento sopra (deg = de onde vem) */
+const flowArrow=deg=>['↑','↗','→','↘','↓','↙','←','↖'][Math.round(((deg%360)+360)%360/45)%8];/* seta para onde a corrente vai */
+const CUR=ramp([[0,'#2c6e8f'],[1,'#3fb6d9'],[2,'#7fe6ff'],[3.5,'#e6fbff']]);
+const SST=ramp([[-2,'#3f3fa8'],[5,'#4f86d9'],[15,'#59c3c3'],[22,'#f2dd6b'],[28,'#f5a142'],[31,'#e5502d']]);
+
+/* ---------- planetas (elementos keplerianos aproximados do JPL, válidos 1800–2050) ---------- */
+const PEL={Mercúrio:[0.38709927,0.20563593,7.00497902,252.2503235,77.45779628,48.33076593,0.00000037,0.00001906,-0.00594749,149472.67411175,0.16047689,-0.12534081,0],
+ Vênus:[0.72333566,0.00677672,3.39467605,181.9790995,131.60246718,76.67984255,0.0000039,-0.00004107,-0.0007889,58517.81538729,0.00268329,-0.27769418,-4.2],
+ Terra:[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0,0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0,0],
+ Marte:[1.52371034,0.0933941,1.84969142,-4.55343205,-23.94362959,49.55953891,0.00001847,0.00007882,-0.00813131,19140.30268499,0.44441088,-0.29257343,0.5],
+ Júpiter:[5.202887,0.04838624,1.30439695,34.39644051,14.72847983,100.47390909,-0.00011607,-0.00013253,-0.00183714,3034.74612775,0.21252668,0.20469106,-2.3],
+ Saturno:[9.53667594,0.05386179,2.48599187,49.95424423,92.59887831,113.66242448,-0.0012506,-0.00050991,0.00193609,1222.49362201,-0.41897216,-0.28867794,0.6],
+ Urano:[19.18916464,0.04725744,0.77263783,313.23810451,170.9542763,74.01692503,-0.00196176,-0.00004397,-0.00242939,428.48202785,0.40805281,0.04240589,5.7],
+ Netuno:[30.06992276,0.00859048,1.77004347,-55.12002969,44.96476227,131.78422574,0.00026291,0.00005105,0.00035372,218.45945325,-0.32241464,-0.00508664,7.8]};
+function helio(el,T){const [a0,e0,I0,L0,w0,O0,da,de,dI,dL,dw,dO]=el;const a=a0+da*T,e=e0+de*T,I=(I0+dI*T)*DEG,L=L0+dL*T,w=w0+dw*T,O=(O0+dO*T)*DEG;
+  let M=((L-w)%360+540)%360-180;M*=DEG;let E=M+e*Math.sin(M);for(let k=0;k<8;k++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+  const xp=a*(Math.cos(E)-e),yp=a*Math.sqrt(1-e*e)*Math.sin(E),om=(w*DEG)-O;
+  return[(Math.cos(om)*Math.cos(O)-Math.sin(om)*Math.sin(O)*Math.cos(I))*xp+(-Math.sin(om)*Math.cos(O)-Math.cos(om)*Math.sin(O)*Math.cos(I))*yp,
+    (Math.cos(om)*Math.sin(O)+Math.sin(om)*Math.cos(O)*Math.cos(I))*xp+(-Math.sin(om)*Math.sin(O)+Math.cos(om)*Math.cos(O)*Math.cos(I))*yp,
+    Math.sin(om)*Math.sin(I)*xp+Math.cos(om)*Math.sin(I)*yp]}
+function planets(date=new Date()){const T=(toJ(date)-2451545)/36525,E=helio(PEL.Terra,T),eps=23.43928*DEG;const toEq=([x,y,z])=>{const ye=y*Math.cos(eps)-z*Math.sin(eps),ze=y*Math.sin(eps)+z*Math.cos(eps);return{ra:Math.atan2(ye,x),dec:Math.atan2(ze,Math.hypot(x,ye)),dist:Math.hypot(x,y,z)}};
+  const sun=toEq([-E[0],-E[1],-E[2]]);return Object.entries(PEL).filter(([n])=>n!=='Terra').map(([n,el])=>{const P=helio(el,T),g=[P[0]-E[0],P[1]-E[1],P[2]-E[2]],q=toEq(g);
+    const el_=Math.acos(Math.max(-1,Math.min(1,Math.sin(q.dec)*Math.sin(sun.dec)+Math.cos(q.dec)*Math.cos(sun.dec)*Math.cos(q.ra-sun.ra))))/DEG;
+    const east=((q.ra-sun.ra+3*Math.PI)%(2*Math.PI))-Math.PI>0;return{n,ra:q.ra,dec:q.dec,dist:q.dist,elong:el_,east,mag:el[12]}})}
+const objAlt=(ra,dec,date,lat,lng)=>altOf(sidT(toD(date),DEG*-lng)-ra,lat*DEG,dec)/DEG;
+function riseSet(fn,date,lat,lng){/* varre 24 h em passos de 10 min a partir de agora */const out={rise:null,set:null};let prev=fn(date);for(let i=1;i<=144;i++){const t=new Date(date.valueOf()+i*6e5),a=fn(t);if(prev<0&&a>=0&&!out.rise)out.rise=t;if(prev>=0&&a<0&&!out.set)out.set=t;prev=a}return out}
+/* ---------- estrelas mais brilhantes (AR em horas, Dec em graus, magnitude, distância em anos-luz) ---------- */
+const STARS=[['Sírius','Cão Maior',6.752,-16.716,-1.46,8.6],['Canopus','Carina',6.399,-52.696,-0.74,310],['Alfa Centauri','Centauro',14.66,-60.835,-0.27,4.37],['Arcturus','Boieiro',14.261,19.182,-0.05,37],
+ ['Vega','Lira',18.616,38.784,0.03,25],['Capella','Cocheiro',5.278,45.998,0.08,43],['Rigel','Órion',5.242,-8.202,0.13,860],['Prócion','Cão Menor',7.655,5.225,0.34,11.5],['Achernar','Erídano',1.629,-57.237,0.46,139],
+ ['Betelgeuse','Órion',5.919,7.407,0.5,550],['Hadar','Centauro',14.064,-60.373,0.61,390],['Altair','Águia',19.846,8.868,0.76,16.7],['Acrux','Cruzeiro do Sul',12.443,-63.099,0.76,320],['Aldebaran','Touro',4.599,16.509,0.86,65],
+ ['Antares','Escorpião',16.49,-26.432,0.96,550],['Spica','Virgem',13.42,-11.161,0.97,250],['Pólux','Gêmeos',7.755,28.026,1.14,34],['Fomalhaut','Peixe Austral',22.961,-29.622,1.16,25],['Deneb','Cisne',20.69,45.28,1.25,2600],
+ ['Mimosa','Cruzeiro do Sul',12.795,-59.689,1.25,280],['Régulo','Leão',10.139,11.967,1.4,79],['Adhara','Cão Maior',6.977,-28.972,1.5,430],['Castor','Gêmeos',7.577,31.888,1.58,51],['Shaula','Escorpião',17.56,-37.104,1.62,570],
+ ['Gacrux','Cruzeiro do Sul',12.519,-57.113,1.63,88],['Bellatrix','Órion',5.419,6.35,1.64,250],['Alnilam','Órion (Três Marias)',5.603,-1.202,1.69,2000],['Polaris','Ursa Menor',2.53,89.264,1.98,433]];
+/* ---------- chuvas de meteoros anuais (pico, início, fim, AR° e Dec° do radiante, taxa horária ideal) ---------- */
+const SHOWERS=[['Quadrântidas','01-04','12-28','01-12',230,49,110],['Líridas','04-22','04-14','04-30',271,34,18],['Eta Aquáridas','05-06','04-19','05-28',338,-1,50],['Delta Aquáridas do Sul','07-30','07-12','08-23',340,-16,25],
+ ['Perseidas','08-12','07-17','08-24',48,58,100],['Dracônidas','10-08','10-06','10-10',262,54,10],['Oriônidas','10-21','10-02','11-07',95,16,20],['Leônidas','11-17','11-06','11-30',152,22,15],
+ ['Geminídeas','12-14','12-04','12-17',112,33,150],['Úrsidas','12-22','12-17','12-26',217,76,10]];
+function showersNow(now=new Date()){const y=now.getFullYear(),dt=(md,yy)=>new Date(`${yy}-${md}T12:00:00Z`);return SHOWERS.map(([n,pk,a,b,ra,dec,zhr])=>{
+  let peak=dt(pk,y);if(peak<now-20*DAYMS)peak=dt(pk,y+1);const yb=peak.getUTCFullYear();let st=dt(a,yb),en=dt(b,yb);if(st>peak)st=dt(a,yb-1);if(en<peak)en=dt(b,yb+1);
+  return{n,peak,st,en,ra:ra*DEG,dec:dec*DEG,zhr,ativo:now>=st&&now<=en}}).sort((x,y_)=>x.peak-y_.peak)}
+/* ---------- satélites (SGP4 via satellite.js) ---------- */
+let SATS=[];const satEl=new Map();
+function satInit(){SATS=[];if(!CEU||!window.satellite)return;for(const s of arr(CEU.satelites)){try{SATS.push({...s,rec:satellite.twoline2satrec(s.l1,s.l2),short:s.id===25544?'ISS':s.id===48274?'Tiangong':'Hubble'})}catch(e){}}}
+function satPos(s,date=new Date()){const pv=satellite.propagate(s.rec,date);if(!pv||!pv.position)return null;const g=satellite.gstime(date),geo=satellite.eciToGeodetic(pv.position,g);const v=pv.velocity?Math.hypot(pv.velocity.x,pv.velocity.y,pv.velocity.z):0;
+  return{lat:geo.latitude/DEG,lng:geo.longitude/DEG,h:geo.height,v,eci:pv.position,g}}
+function satData(){if(!ov.sat||!SATS.length)return[];return SATS.map(s=>{const p=satPos(s);if(!p)return null;let d=satEl.get(s.id);if(!d){const el=document.createElement('div');el.className='astro sat';d={el,alt:0.06};satEl.set(s.id,d)}
+  d.lat=p.lat;d.lng=p.lng;d.el.innerHTML=`<span class="satd"></span><span>${esc(s.short)} · ${nf(p.h)} km</span>`;return d}).filter(Boolean)}
+function satPasses(s,lat,lng,hours=24){const obs={latitude:lat*DEG,longitude:lng*DEG,height:0.3};const out=[];let cur=null;const t0=Date.now();
+  for(let i=0;i<=hours*120;i++){const t=new Date(t0+i*30e3),pv=satellite.propagate(s.rec,t);if(!pv||!pv.position)continue;const ecf=satellite.eciToEcf(pv.position,satellite.gstime(t)),la=satellite.ecfToLookAngles(obs,ecf),el=la.elevation/DEG;
+    if(el>10){if(!cur)cur={ini:t,max:el,tmax:t};if(el>cur.max){cur.max=el;cur.tmax=t}cur.fim=t}else if(cur){const sa=sunPos(cur.tmax,lat,lng).alt/DEG;cur.vis=sa<-6;out.push(cur);cur=null;if(out.length>=4)break}}return out}
+/* ---------- crepúsculos: círculos a 90°, 96°, 102° e 108° do ponto subsolar ---------- */
+function twilightPaths(){if(!ov.crep)return[];const s=sun();const C=[[90,'rgba(255,214,140,.55)','Terminador (nascer/pôr do Sol)'],[96,'rgba(140,170,255,.32)','Fim do crepúsculo civil'],[102,'rgba(110,130,230,.24)','Fim do crepúsculo náutico'],[108,'rgba(90,100,200,.18)','Fim do crepúsculo astronômico']];
+  return C.map(([d,col,n])=>({pts:Array.from({length:73},(_,i)=>dest(s.lat,s.lng,i*5,d*111.195)),col,w:null,dl:1,dg:0,dt:0,alt:0.004,lab:n}))}
+/* ---------- linhas de vento, correntes, rios e rotas ---------- */
+function windAt(p,i){return p&&p.s&&p.s.length?p.s[Math.max(0,Math.min(p.s.length-1,i))]:null}
+const mvIdx=()=>{const p=MV&&MV.v.find(Boolean);return p?Math.max(0,Math.floor((Date.now()-new Date(p.t0))/36e5)):0};
+function overlayPaths(){const out=[...twilightPaths()];
+  if(ov.corr&&MC)MC.v.forEach((v,i)=>{if(!v||v[0]==null||v[1]==null||v[0]<0.15)return;const [la,ln]=MC.pts[i],e=dest(la,ln,v[1],140+v[0]*230);out.push({pts:[[la,ln],dest(la,ln,v[1],(140+v[0]*230)/2),e],col:[hexA(CUR(v[0]),0.1),CUR(v[0])],w:null,dl:0.25,dg:0.15,dt:Math.max(1500,6000-v[0]*1200),alt:0.0045,lab:`Corrente ${nf(v[0],1)} km/h para ${flowArrow(v[1])}`})});
+  if(ov.vento){const hi=mvIdx();if(MV)MV.v.forEach((p,i)=>{const w=windAt(p,hi);if(!w)return;const kmh=w[0]/10*3.6,to=(w[1]+180)%360,[la,ln]=MV.pts[i],L=120+kmh*9;out.push({pts:[[la,ln],dest(la,ln,to,L/2),dest(la,ln,to,L)],col:[hexA(COLF.w(kmh),0.05),COLF.w(kmh)],w:null,dl:0.3,dg:0.2,dt:Math.max(900,4200-kmh*60),alt:0.008,lab:`Vento no mar ${nf(kmh)} km/h`})});
+    if(AG&&STATES.length){const seen=new Set();for(const s of STATES){const k=Math.round(s.lat/4)+':'+Math.round(s.lng/4);if(seen.has(k))continue;seen.add(k);const c=cellOf(s);if(!c||!c.d)continue;const i=hourIdx(c),kmh=(c.w[i]||0)/10*3.6,to=((c.d[i]||0)+180)%360,L=90+kmh*8;
+      out.push({pts:[[s.lat,s.lng],dest(s.lat,s.lng,to,L/2),dest(s.lat,s.lng,to,L)],col:[hexA(COLF.w(kmh),0.05),COLF.w(kmh)],w:null,dl:0.3,dg:0.2,dt:Math.max(900,4200-kmh*60),alt:0.009,lab:`Vento em ${s.n}: ${nf(kmh)} km/h`})}}}
+  if(ov.rios&&GEO_R)for(const r of GEO_R)out.push({pts:r.p,col:r.r<=3?'rgba(110,190,255,.85)':r.r<=6?'rgba(100,170,240,.55)':'rgba(90,150,220,.35)',w:null,dl:1,dg:0,dt:0,alt:0.0042,lab:r.n?`Rio ${r.n}`:''});
+  if(ov.rotas&&GEO_L)for(const r of GEO_L)out.push({pts:r.p,col:r.t==='Major'?'rgba(255,214,150,.75)':r.t==='Middle'?'rgba(255,214,150,.45)':'rgba(255,214,150,.25)',w:null,dl:0.06,dg:0.04,dt:r.t==='Major'?40000:60000,alt:0.005,lab:`Rota marítima ${r.t==='Major'?'principal':r.t==='Middle'?'secundária':'regional'}`});
+  if(ov.sat&&SATS.length){for(const s of SATS.slice(0,2)){const pts=[];for(let m=0;m<=95;m+=2){const p=satPos(s,new Date(Date.now()+m*6e4));if(p)pts.push([p.lat,p.lng])}
+    const segs=[];let cur=[pts[0]];for(let i=1;i<pts.length;i++){if(Math.abs(pts[i][1]-pts[i-1][1])>180){segs.push(cur);cur=[]}cur.push(pts[i])}segs.push(cur);
+    for(const sg of segs)if(sg.length>1)out.push({pts:sg,col:'rgba(255,255,255,.5)',w:null,dl:0.02,dg:0.02,dt:20000,alt:0.03,lab:`Trajetória da ${s.short} nos próximos 95 min`})}}
+  return out}
+/* ---------- objetos de água (rios, passagens, mar) ---------- */
+function riverStats(r){const q=r.q,h=r.hoje,now=q[h],past=q.slice(0,h+1).filter(x=>x!=null),mean=past.reduce((a,b)=>a+b,0)/(past.length||1),pmax=Math.max(...past),pmin=Math.min(...past);
+  const fut=q.slice(h+1).filter(x=>x!=null),fmaxE=Math.max(0,...(r.qmax||[]).slice(h+1).filter(x=>x!=null)),fmax=fut.length?Math.max(...fut):now;
+  let st='normal',sev=0;if(fmax>1.25*pmax&&fmax>1.3*mean){st='cheia prevista';sev=fmax>1.7*mean?3:2}else if(now>1.5*mean){st='acima da média recente';sev=2}else if(now<0.5*mean){st='vazante forte';sev=2}else if(now<0.75*mean){st='abaixo da média recente';sev=1}
+  const tr=q[h]!=null&&q[h-7]!=null?(q[h]-q[h-7])/q[h-7]:0;return{now,mean,pmax,pmin,fmax,fmaxE,st,sev,tr}}
+function passStats(p){const t=p.total,n=t.length,last7=t.slice(-7),prev=t.slice(-37,-7);const a7=last7.reduce((a,b)=>a+b,0)/(last7.length||1),a30=prev.reduce((a,b)=>a+b,0)/(prev.length||1);return{last:t[n-1],dia:p.dias[n-1],a7,a30,var:a30?(a7-a30)/a30:0}}
+function waterItems(){const items=[];if(RV)for(const r of RV.estacoes)items.push({id:r.id,kind:'rio',lat:r.lat,lng:r.lng,r});if(NV)for(const p of NV.passagens)items.push({id:p.id,kind:'pass',lat:p.lat,lng:p.lng,p});return items}
+function refreshWater(){K.w.store.clear();for(const it of waterItems())K.w.store.set(it.id,it);if(MV)MV.pts.forEach((p,i)=>K.w.store.set('o:'+i,{id:'o:'+i,kind:'mar',i,lat:p[0],lng:p[1]}))}
+function waterPoints(){const out=[];for(const it of K.w.store.values()){if(it.kind==='rio'&&ov.rios){const s=riverStats(it.r);out.push({kind:'w',wid:it.id,lat:it.lat,lng:it.lng,alt:0.012+s.sev*0.008,r:0.22,col:s.sev>=2?(s.st.includes('vazante')?'#e8b04a':'#4f8bff'):'#7fd0ff',lab:`<b>Rio ${esc(it.r.rio)}</b> · ${esc(it.r.local)}<br>${nf(s.now)} m³/s · ${esc(s.st)}`})}
+  if(it.kind==='pass'&&(ov.rotas||ov.corr)){const s=passStats(it.p);out.push({kind:'w',wid:it.id,lat:it.lat,lng:it.lng,alt:0.01+Math.min(0.06,s.a7/4000),r:0.3,col:s.var<-0.3?'#ff9a2e':'#ffd696',lab:`<b>${esc(ptName(it.p.nome))}</b><br>${nf(s.a7)} navios/dia (média 7 dias) · ${s.var>=0?'+':''}${nf(s.var*100)}% vs. 30 dias`})}}return out}
+const PTN={'Suez Canal':'Canal de Suez','Panama Canal':'Canal do Panamá','Bosporus Strait':'Estreito do Bósforo','Bab el-Mandeb Strait':'Estreito de Bab el-Mandeb','Malacca Strait':'Estreito de Malaca','Strait of Hormuz':'Estreito de Ormuz',
+ 'Cape of Good Hope':'Cabo da Boa Esperança','Gibraltar Strait':'Estreito de Gibraltar','Dover Strait':'Estreito de Dover','Oresund Strait':'Estreito de Öresund','Taiwan Strait':'Estreito de Taiwan','Korea Strait':'Estreito da Coreia',
+ 'Tsugaru Strait':'Estreito de Tsugaru','Luzon Strait':'Estreito de Luzon','Lombok Strait':'Estreito de Lombok','Ombai Strait':'Estreito de Ombai','Sunda Strait':'Estreito da Sonda','Makassar Strait':'Estreito de Macáçar',
+ 'Bering Strait':'Estreito de Bering','Magellan Strait':'Estreito de Magalhães','Mona Passage':'Passagem de Mona','Yucatan Channel':'Canal de Iucatã','Windward Passage':'Passagem de Barlavento','Kerch Strait':'Estreito de Kerch',
+ 'Torres Strait':'Estreito de Torres','Balabac Strait':'Estreito de Balabac','Mindoro Strait':'Estreito de Mindoro','Bohai Strait':'Estreito de Bohai','Dardanelles Strait':'Estreito de Dardanelos','Cape Horn':'Cabo Horn'};
+const ptName=n=>PTN[n]||n;
+function nearestSea(lat,lng,maxkm=380){if(!MV)return null;let b=-1,bd=1e9;MV.pts.forEach((p,i)=>{const d=dist(lat,lng,p[0],p[1]);if(d<bd){bd=d;b=i}});return bd<=maxkm?{i:b,km:bd}:null}
+function nearestRiver(lat,lng,maxkm=450){if(!RV)return null;let b=null,bd=1e9;for(const r of RV.estacoes){const d=dist(lat,lng,r.lat,r.lng);if(d<bd){bd=d;b=r}}return bd<=maxkm?{r:b,km:bd}:null}
+
+/* ---------- alertas derivados: rios, mar, navegação e céu ---------- */
+const SWPT=t=>String(t||'').replace(/^EXTENDED WARNING/,'Aviso estendido').replace(/^ALERT/,'Alerta').replace(/^WARNING/,'Aviso').replace(/^WATCH/,'Vigilância').replace(/^SUMMARY/,'Resumo').replace(/^CANCEL(LATION)?/,'Cancelamento')
+  .replace(/Geomagnetic K-index of (\d)( expected)?/,(m,k,e)=>`índice geomagnético K ${k}${e?' previsto':''}`).replace(/Geomagnetic Sudden Impulse( expected)?/,(m,e)=>`impulso geomagnético súbito${e?' previsto':''}`).replace(/Geomagnetic Storm Category (G\d)( Predicted)?/,(m,g,p)=>`tempestade geomagnética ${g}${p?' prevista':''}`)
+  .replace(/X-ray Flux exceeded (\w+)/,'fluxo de raios X acima de $1').replace(/Electron 2MeV Integral Flux exceeded (\d+)pfu/,'fluxo de elétrons de 2 MeV acima de $1 pfu').replace(/Proton 10MeV Integral Flux exceeded (\d+)pfu/,'prótons de 10 MeV acima de $1 pfu')
+  .replace(/Type II Radio Emission/,'emissão de rádio tipo II (ejeção de massa coronal provável)').replace(/Type IV Radio Emission/,'emissão de rádio tipo IV').replace(/10cm Radio Burst/,'explosão de rádio em 10 cm');
+function derivedEvents(){const out=[],now=new Date(),iso=now.toISOString().slice(0,19)+'Z';
+  if(RV)for(const r of RV.estacoes){const s=riverStats(r);if(!s.sev||s.sev<2)continue;out.push({id:'d-'+r.id,titulo:`Rio ${r.rio}: ${s.st} — ${r.local}`,pais:r.local.replace(/^.*\(|\)$/g,''),categoria:s.st.includes('vazante')?'Vazante de rio':'Cheia de rio',fonte:'GloFAS',severidade:s.sev,
+    tendencia:s.tr>0.1?'escalando':s.tr<-0.1?'desescalando':'estável',lat:r.lat,lng:r.lng,local:`${r.rio} em ${r.local}`,atualizado:RV.atualizado,
+    resumo:`Vazão de ${nf(s.now)} m³/s, contra média de ${nf(s.mean)} m³/s nos últimos 60 dias (${s.now>=s.mean?'+':''}${nf((s.now/s.mean-1)*100)}%). Pico previsto nos próximos 14 dias: ${nf(s.fmax)} m³/s.`,
+    contexto:'Comparação com os 60 dias anteriores, não com a média histórica de longo prazo. Vazões estimadas pelo modelo hidrológico GloFAS; para decisões locais, consulte a Defesa Civil e a agência de águas do país.',
+    numeros:[{r:'Vazão agora',v:nf(s.now)+' m³/s'},{r:'Média 60 dias',v:nf(s.mean)+' m³/s'},{r:'Pico previsto (14 d)',v:nf(s.fmax)+' m³/s'},{r:'Variação em 7 dias',v:(s.tr>=0?'+':'')+nf(s.tr*100)+'%'}],
+    paises:[r.a2],fontes:[{n:'GloFAS (Copernicus)',u:'https://global-flood.emergency.copernicus.eu/'}]})}
+  if(MC)MC.v.forEach((v,i)=>{if(!v||v[2]==null||v[2]<6)return;const [la,ln]=MC.pts[i];out.push({id:`d-onda-${i}`,titulo:`Mar agitado: ondas de ${nf(v[2],1)} m`,pais:'Oceano',categoria:'Mar agitado',fonte:'Copernicus Marine',severidade:v[2]>=9?3:2,lat:la,lng:ln,
+    local:`${nf(Math.abs(la),1)}° ${la<0?'S':'N'}, ${nf(Math.abs(ln),1)}° ${ln<0?'O':'L'}`,atualizado:MC.atualizado,resumo:`Ondas significativas de ${nf(v[2],1)} m${v[4]?` com período de ${nf(v[4])} s`:''}${v[3]!=null?`, vindas de ${dirName(v[3])}`:''}. Temperatura da superfície do mar: ${v[5]!=null?nf(v[5],1)+' °C':'—'}.`,
+    numeros:[{r:'Altura de onda',v:nf(v[2],1)+' m'},{r:'Ondulação (swell)',v:v[6]!=null?nf(v[6],1)+' m':'—'},{r:'Período',v:v[4]!=null?nf(v[4])+' s':'—'}],fontes:[{n:'Copernicus Marine via Open-Meteo',u:'https://open-meteo.com/en/docs/marine-weather-api'}]})});
+  if(NV)for(const p of NV.passagens){const s=passStats(p);if(Math.abs(s.var)<0.3||s.a30<5)continue;out.push({id:'d-'+p.id,titulo:`${ptName(p.nome)}: ${s.var<0?'queda':'aumento'} de ${nf(Math.abs(s.var)*100)}% no tráfego`,pais:p.pais,categoria:'Navegação',fonte:'PortWatch',
+    severidade:s.var<-0.5?3:s.var<0?2:1,tendencia:s.var<0?'desescalando':'escalando',lat:p.lat,lng:p.lng,local:ptName(p.nome),atualizado:NV.atualizado,
+    resumo:`Média de ${nf(s.a7)} navios por dia na última semana registrada, contra ${nf(s.a30)} nos 30 dias anteriores. Último dia com dados: ${fmtD(s.dia)}.`,
+    contexto:'Contagem por sinais AIS de satélite (IMF PortWatch), publicada com alguns dias de atraso. Quedas podem refletir clima, conflitos, desvios de rota ou restrições operacionais.',
+    numeros:[{r:'Navios/dia (7 d)',v:nf(s.a7)},{r:'Navios/dia (30 d antes)',v:nf(s.a30)},{r:'Último dia',v:String(s.last)}],fontes:[{n:'IMF PortWatch',u:'https://portwatch.imf.org/'}]})}
+  if(CEU){for(const b of arr(CEU.bolidos)){const t=new Date(b.t.replace(' ','T')+'Z');if(now-t>45*DAYMS)continue;out.push({id:'d-bol-'+b.t.replace(/\D/g,''),titulo:`Bólido (meteoro brilhante) — ${fmtD(b.t.slice(0,10))}`,pais:'',categoria:'Bólido',fonte:'NASA JPL',
+      severidade:(b.impacto_kt||0)>=1?2:1,lat:b.lat,lng:b.lng,local:`${nf(Math.abs(b.lat),1)}° ${b.lat<0?'S':'N'}, ${nf(Math.abs(b.lng),1)}° ${b.lng<0?'O':'L'}`,atualizado:t.toISOString(),inicio:t.toISOString(),
+      resumo:`Meteoro muito brilhante detectado por sensores do governo dos EUA${b.alt_km?`, explodiu a ${nf(b.alt_km)} km de altitude`:''}${b.vel_kms?` a ${nf(b.vel_kms,1)} km/s`:''}. Energia de impacto estimada: ${b.impacto_kt!=null?nf(b.impacto_kt,2)+' quilotons':'—'}.`,
+      numeros:[{r:'Energia irradiada',v:b.energia!=null?nf(b.energia,1)+' ×10¹⁰ J':'—'},{r:'Energia de impacto',v:b.impacto_kt!=null?nf(b.impacto_kt,2)+' kt':'—'},{r:'Altitude',v:b.alt_km?nf(b.alt_km)+' km':'—'}],
+      fontes:[{n:'NASA CNEOS — bólidos',u:'https://cneos.jpl.nasa.gov/fireballs/'}]})}
+    const s0=sun(now);
+    for(const a of arr(CEU.alertas)){const t=new Date(a.t);if(now-t>48*36e5)continue;const g=/^G(\d)/.exec(a.escala),k=/K-index of (\d)/.exec(a.titulo),r=/^[RS](\d)/.exec(a.escala);
+      let sev=g?(+g[1]>=4?4:+g[1]>=3?3:2):k?(+k[1]>=7?4:+k[1]>=6?3:+k[1]>=5?2:1):r?(+r[1]>=3?3:2):1;if(sev<2&&!/WARNING|ALERT/.test(a.titulo))continue;
+      const geo=g||k;out.push({id:'d-sw-'+a.id+a.t,titulo:'Clima espacial — '+SWPT(a.titulo),pais:'Global',categoria:'Clima espacial',fonte:'NOAA SWPC',severidade:sev,lat:geo?80.7:s0.lat,lng:geo?-72.7:s0.lng,
+        local:geo?'Polo geomagnético norte (auroras e efeitos em altas latitudes)':'Lado diurno da Terra (efeitos de rádio e radiação)',atualizado:a.t,inicio:a.t,resumo:SWPT(a.titulo)+(a.escala?` (escala NOAA ${a.escala}).`:'.'),
+        contexto:'Texto oficial (inglês): '+a.texto,fontes:[{n:'NOAA SWPC — alertas',u:'https://www.swpc.noaa.gov/products/alerts-watches-and-warnings'}]})}}
+  for(const sh of showersNow(now)){const dd=(sh.peak-now)/DAYMS;if(dd<-1.5||dd>2.5)continue;const sp=subPoint(sh.ra,sh.dec,now);out.push({id:'d-met-'+sh.n,titulo:`Chuva de meteoros: ${sh.n} (pico ${fmtD(sh.peak.toISOString().slice(0,10))})`,pais:'Global',categoria:'Chuva de meteoros',fonte:'IMO',severidade:1,
+    lat:sp.lat,lng:sp.lng,local:'Ponto onde o radiante está no zênite agora',atualizado:iso,resumo:`Até ${sh.zhr} meteoros por hora em céu escuro e ideal no pico. O radiante passa pelo zênite do ponto marcado; quanto mais alto no seu céu, mais meteoros.`,
+    numeros:[{r:'Taxa ideal (ZHR)',v:String(sh.zhr)},{r:'Atividade',v:`${fmtD(sh.st.toISOString().slice(0,10))} a ${fmtD(sh.en.toISOString().slice(0,10))}`}],fontes:[{n:'IMO — calendário de chuvas',u:'https://www.imo.net/resources/calendar/'}]})}
+  return out}
+const LINKS={GloFAS:'glofas','Copernicus Marine':'cmems',PortWatch:'portwatch','NASA JPL':'cneos','NOAA SWPC':'swpc'};
+function mergeEvents(announce){const der=derivedEvents();reconcile('c',[...EVRAW,...der],announce);for(const e of K.e.store.values()){const want=Object.entries(LINKS).filter(([,id])=>id===e.id).map(([f])=>f);if(!want.length)continue;
+  const ids=[...K.c.store.values()].filter(c=>want.includes(c.fonte)).map(c=>c.id);e.crises=[...new Set([...e.crises.filter(id=>!id.startsWith('d-')),...ids])]}flush()}
+
+/* ---------- fichas extras ---------- */
+function spark(vals,{w=320,h=70,col='#7fd0ff',split=null,fill=true,band=null}={}){const v=vals.map(x=>x==null?null:+x),ok=v.filter(x=>x!=null);if(ok.length<2)return'';const mn=Math.min(...ok,...(band?band[0].filter(x=>x!=null):[])),mx=Math.max(...ok,...(band?band[1].filter(x=>x!=null):[]));const sp=mx-mn||1;
+  const X=i=>4+i*(w-8)/(v.length-1),Y=x=>h-6-(x-mn)/sp*(h-14);let d='',bd='';v.forEach((x,i)=>{if(x==null)return;d+=(d?'L':'M')+X(i).toFixed(1)+','+Y(x).toFixed(1)});
+  if(band){const up=band[1].map((x,i)=>x==null?null:[X(i),Y(x)]).filter(Boolean),lo=band[0].map((x,i)=>x==null?null:[X(i),Y(x)]).filter(Boolean).reverse();if(up.length>1)bd=`<path d="M${up.map(p=>p.join(',')).join('L')}L${lo.map(p=>p.join(',')).join('L')}Z" fill="${col}" opacity=".15"/>`}
+  return`<svg class="spark" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:100%;height:${h}px">${bd}${split!=null?`<line x1="${X(split)}" x2="${X(split)}" y1="0" y2="${h}" stroke="#98a3b9" stroke-dasharray="3 3"/><text x="${X(split)+4}" y="11" font-size="10" fill="#98a3b9" font-family="Archivo">hoje</text>`:''}${fill?`<path d="${d}L${X(v.length-1)},${h}L${X(0)},${h}Z" fill="${col}" opacity=".12"/>`:''}<path d="${d}" fill="none" stroke="${col}" stroke-width="2"/></svg>`}
+function bars(vals,col='#ffd696',h=60){const mx=Math.max(1,...vals);return`<div style="display:flex;align-items:flex-end;gap:1px;height:${h}px">${vals.map(v=>`<i style="flex:1;height:${Math.max(3,v/mx*100)}%;background:${col};border-radius:1px 1px 0 0" title="${v}"></i>`).join('')}</div>`}
+function waterBalloon(it){
+  if(it.kind==='rio'){const r=it.r,s=riverStats(r);const col=s.sev>=2?(s.st.includes('vazante')?'#e8b04a':'#4f8bff'):'#7fd0ff';bal.style.setProperty('--c',col);
+    return`<div class="bh"><h2 id="bt">Rio ${esc(r.rio)}</h2><div class="where">${esc(r.local)} · estação monitorada</div><button class="mn" type="button" aria-label="Minimizar">–</button><button class="x" type="button" aria-label="Fechar">×</button>
+     <div class="tags"><span class="tag sev">${esc(s.st)}</span><span class="tag">${s.tr>=0?'▲':'▼'} ${nf(Math.abs(s.tr*100))}% em 7 dias</span><span class="tag">GloFAS</span></div></div>
+     <div class="bb"><div class="stamp">Modelo GloFAS coletado <span data-t="${esc(RV.atualizado)}">${esc(rel(RV.atualizado))}</span> · vazões diárias</div>
+     <div class="nums"><div><b>${nf(s.now)} m³/s</b><small>Vazão hoje</small></div><div><b>${nf(s.mean)} m³/s</b><small>Média de 60 dias</small></div><div><b>${nf(s.pmax)} / ${nf(s.pmin)}</b><small>Máx. / mín. em 60 dias</small></div><div><b>${nf(s.fmax)} m³/s</b><small>Pico previsto em 14 dias</small></div></div>
+     <h4>Últimos 60 dias e próximos 14 (faixa: incerteza da previsão)</h4>${spark(r.q,{split:r.hoje,band:[r.qmin.map((x,i)=>i>r.hoje?x:null),r.qmax.map((x,i)=>i>r.hoje?x:null)]})}
+     <p style="margin-top:8px">A vazão é o volume de água que passa pelo ponto a cada segundo. A comparação é com os últimos 60 dias, não com a média histórica.</p>
+     <details><summary>Fontes</summary><ol class="src"><li><a href="https://global-flood.emergency.copernicus.eu/" target="_blank" rel="noopener">GloFAS — Copernicus</a></li><li><a href="https://open-meteo.com/en/docs/flood-api" target="_blank" rel="noopener">Open-Meteo Flood API</a></li></ol></details></div>`}
+  if(it.kind==='pass'){const p=it.p,s=passStats(p),n=p.total.length;bal.style.setProperty('--c',s.var<-0.3?'#ff9a2e':'#ffd696');const last=k=>p[k]&&p[k].length?p[k].slice(-7).reduce((a,b)=>a+b,0)/Math.min(7,p[k].length):0;
+    return`<div class="bh"><h2 id="bt">${esc(ptName(p.nome))}</h2><div class="where">${esc(p.pais)} · passagem marítima</div><button class="mn" type="button" aria-label="Minimizar">–</button><button class="x" type="button" aria-label="Fechar">×</button>
+     <div class="tags"><span class="tag sev">${nf(s.a7)} navios/dia</span><span class="tag">${s.var>=0?'▲ +':'▼ '}${nf(s.var*100)}% vs. 30 dias</span><span class="tag">AIS · PortWatch</span></div></div>
+     <div class="bb"><div class="stamp">Último dia com dados: ${esc(fmtD(s.dia))} (o FMI publica com alguns dias de atraso)</div>
+     <div class="nums"><div><b>${nf(last('petroleiros'))}</b><small>Petroleiros/dia</small></div><div><b>${nf(last('conteineres'))}</b><small>Porta-contêineres/dia</small></div><div><b>${nf(last('graneleiros'))}</b><small>Graneleiros/dia</small></div><div><b>${nf(last('capacidade')/1e6,1)} mi t</b><small>Capacidade/dia</small></div></div>
+     <h4>Navios por dia — ${n} dias</h4>${bars(p.total)}<div class="scl"><span>${esc(fmtD(p.dias[0]))}</span><span>${esc(fmtD(p.dias[n-1]))}</span></div>
+     <details><summary>Fontes</summary><ol class="src"><li><a href="https://portwatch.imf.org/" target="_blank" rel="noopener">IMF PortWatch</a></li></ol></details></div>`}
+  const i=it.i,p=MV?MV.v[i]:null,w=windAt(p,mvIdx()),m=MC?MC.v[i]:null,[la,ln]=MV.pts[i];const kmh=w?w[0]/10*3.6:null;bal.style.setProperty('--c',m&&m[5]!=null?SST(m[5]):'#59c3c3');
+  const ser=p&&p.s?p.s.slice(mvIdx(),mvIdx()+24):[];
+  return`<div class="bh"><h2 id="bt">Mar em ${nf(Math.abs(la),1)}° ${la<0?'S':'N'}, ${nf(Math.abs(ln),1)}° ${ln<0?'O':'L'}</h2><div class="where">ponto oceânico monitorado</div><button class="mn" type="button" aria-label="Minimizar">–</button><button class="x" type="button" aria-label="Fechar">×</button>
+   <div class="tags">${m&&m[2]!=null&&m[2]>=4?`<span class="tag sev">ondas de ${nf(m[2],1)} m</span>`:''}<span class="tag">MET Norway</span><span class="tag">Copernicus Marine</span></div></div>
+   <div class="bb"><div class="stamp">Vento coletado <span data-t="${esc(MV.atualizado)}">${esc(rel(MV.atualizado))}</span>${MC?` · correntes e ondas <span data-t="${esc(MC.atualizado)}">${esc(rel(MC.atualizado))}</span>`:''}</div>
+   <div class="nums"><div><b>${kmh!=null?`${arrowTo(w[1])} ${nf(kmh)} km/h`:'—'}</b><small>Vento${w?` de ${dirName(w[1])}`:''}</small></div><div><b>${w?nf(w[2]/10,1)+' °C':'—'}</b><small>Temperatura do ar</small></div><div><b>${p&&p.b?nf(p.b)+' hPa':'—'}</b><small>Pressão</small></div>
+   <div><b>${m&&m[5]!=null?nf(m[5],1)+' °C':'—'}</b><small>Temperatura do mar</small></div><div><b>${m&&m[0]!=null?`${flowArrow(m[1])} ${nf(m[0],1)} km/h`:'—'}</b><small>Corrente${m&&m[1]!=null?` para ${dirName(m[1])}`:''}</small></div>
+   <div><b>${m&&m[2]!=null?nf(m[2],1)+' m':'—'}</b><small>Ondas${m&&m[3]!=null?` de ${dirName(m[3])}`:''}${m&&m[4]?` · ${nf(m[4])} s`:''}</small></div></div>
+   ${ser.length>2?`<h4>Vento nas próximas ${ser.length} horas (km/h)</h4>${spark(ser.map(x=>x[0]/10*3.6),{col:'#f2dd6b',h:60})}<div class="scl">${ser.filter((_,j)=>j%6===0).map(x=>`<span>${arrowTo(x[1])} ${nf(x[0]/10*3.6)}</span>`).join('')}</div>`:''}
+   <details><summary>Fontes e notas</summary><ol class="src"><li><a href="https://api.met.no/weatherapi/locationforecast/2.0/documentation" target="_blank" rel="noopener">MET Norway</a></li><li><a href="https://open-meteo.com/en/docs/marine-weather-api" target="_blank" rel="noopener">Copernicus Marine via Open-Meteo</a></li></ol><p>Ponto de uma grade de 7,5°. A direção do vento indica de onde ele vem; a da corrente, para onde ela vai.</p></details></div>`}
+function stateExtras(s){const now=new Date(),pv=PV&&PV.cel?PV.cel[s.c]:null,c=cellOf(s);let h='';
+  if(c&&c.d){const i=hourIdx(c),dd=c.d.slice(i,i+12),ww=c.w.slice(i,i+12),gg=(c.g||[]).slice(i,i+12);h+=`<h4>Vento nas próximas 12 horas</h4><div class="windrow">${dd.map((d,j)=>`<span><b>${arrowTo(d)}</b>${nf(ww[j]/10*3.6)}<small>${gg[j]?nf(gg[j]/10*3.6):''}</small><small>${esc(localTime(s,new Date(new Date(c.t0).valueOf()+(i+j)*36e5)).slice(0,2))}h</small></span>`).join('')}</div><p class="stamp">Setas: para onde o vento sopra · km/h · rajadas abaixo</p>`}
+  const sea=nearestSea(s.lat,s.lng);if(sea){const m=MC?MC.v[sea.i]:null,w=windAt(MV.v[sea.i],mvIdx());h+=`<h4>Mar mais próximo (${nf(sea.km)} km)</h4><div class="nums"><div><b>${m&&m[5]!=null?nf(m[5],1)+' °C':'—'}</b><small>Temperatura do mar</small></div><div><b>${m&&m[2]!=null?nf(m[2],1)+' m':'—'}</b><small>Ondas</small></div><div><b>${m&&m[0]!=null?`${flowArrow(m[1])} ${nf(m[0],1)} km/h`:'—'}</b><small>Corrente</small></div><div><b>${w?`${arrowTo(w[1])} ${nf(w[0]/10*3.6)} km/h`:'—'}</b><small>Vento no mar</small></div></div><button class="lnk" type="button" data-w="o:${sea.i}">abrir ficha do mar</button>`}
+  const rv=nearestRiver(s.lat,s.lng);if(rv){const st=riverStats(rv.r);h+=`<h4>Rio monitorado mais próximo (${nf(rv.km)} km)</h4><p><button class="lnk" type="button" data-w="${esc(rv.r.id)}">Rio ${esc(rv.r.rio)} em ${esc(rv.r.local)}</button>: ${nf(st.now)} m³/s, ${esc(st.st)} (média de 60 dias: ${nf(st.mean)} m³/s).</p>`}
+  /* luz e sombra */
+  const sa=sunPos(now,s.lat,s.lng).alt/DEG,shadow=sa>0.5?1/Math.tan(sa*DEG):null;const T=d=>d?localTime(s,d):'—';
+  const gh=sunAngleTimes(now,s.lat,s.lng,6),bh=sunAngleTimes(now,s.lat,s.lng,-4),nt=sunAngleTimes(now,s.lat,s.lng,-12),at=sunAngleTimes(now,s.lat,s.lng,-18);
+  h+=`<h4>Luz e sombra</h4><div class="astrog"><div><small>Sombra de uma pessoa de 1,70 m agora</small><b>${shadow===null?'sem sombra (Sol abaixo do horizonte)':shadow>40?'muito longa':nf(shadow*1.7,1)+' m'}</b></div><div><small>Hora dourada</small><b>até ${T(gh[0])} · desde ${T(gh[1])}</b></div>
+   <div><small>Hora azul</small><b>${T(bh[0])} · ${T(bh[1])}</b></div><div><small>Crepúsculo náutico / astronômico</small><b>${T(nt[1])} / ${T(at[1])}</b></div></div>`;
+  /* céu desta noite */
+  let tn=now,night=sa<-6;if(!night){tn=nt[1]&&nt[1]>now?nt[1]:(()=>{const x=sunAngleTimes(new Date(now.valueOf()+DAYMS),s.lat,s.lng,-12);return x[1]||new Date(now.valueOf()+6*36e5)})()}
+  const when=night?'agora':`às ${localTime(s,tn)}, ao escurecer`;
+  const pl=planets(tn).map(p=>{const a=objAlt(p.ra,p.dec,tn,s.lat,s.lng),rs=riseSet(t=>objAlt(p.ra,p.dec,t,s.lat,s.lng),tn,s.lat,s.lng);return{...p,a,rs}}).filter(p=>p.mag<6.5||p.a>0);
+  h+=`<h4>Planetas em ${esc(s.n)} ${esc(when)}</h4><table class="wtbl"><tbody>${pl.map(p=>`<tr><td>${esc(p.n)}</td><td style="color:var(--mute)">${p.elong<15?'perto do Sol, sem observação':p.a>0?`${nf(p.a)}° acima do horizonte · põe-se ${T(p.rs.set)}`:`abaixo do horizonte · nasce ${T(p.rs.rise)}`}</td><td>${p.a>0&&p.elong>=15?(p.mag<=1.5?'a olho nu':p.mag<6.5?'céu escuro':'telescópio'):''}</td></tr>`).join('')}</tbody></table>`;
+  const st=STARS.map(([n,cn,raH,dec,mag,ly])=>({n,cn,mag,ly,a:objAlt(raH*15*DEG,dec*DEG,tn,s.lat,s.lng)})).filter(x=>x.a>10).slice(0,8);
+  h+=`<h4>Estrelas brilhantes acima do horizonte ${esc(when)}</h4>${st.length?`<table class="wtbl"><tbody>${st.map(x=>`<tr><td>${esc(x.n)}</td><td style="color:var(--mute)">${esc(x.cn)} · ${nf(x.a)}° de altura</td><td>${nf(x.ly,x.ly<10?2:0)} anos-luz</td></tr>`).join('')}</tbody></table>`:'<p>Nenhuma das estrelas mais brilhantes está acima de 10° agora.</p>'}`;
+  const sh=showersNow(now).find(x=>x.ativo);if(sh){const ra=objAlt(sh.ra,sh.dec,tn,s.lat,s.lng);h+=`<p><b>Chuva de meteoros ativa: ${esc(sh.n)}</b> (pico ${esc(fmtD(sh.peak.toISOString().slice(0,10)))}, até ${sh.zhr}/h). Radiante ${ra>0?`${nf(ra)}° acima`:'abaixo'} do horizonte ${esc(when)}.</p>`}
+  if(SATS.length&&window.satellite){const iss=SATS[0],ps=satPasses(iss,s.lat,s.lng);h+=`<h4>Passagens da ${esc(iss.short)} nas próximas 24 h</h4>${ps.length?`<table class="wtbl"><tbody>${ps.map(p=>`<tr><td>${esc(T(p.ini))}–${esc(T(p.fim))}</td><td style="color:var(--mute)">altura máx. ${nf(p.max)}°</td><td>${p.vis?'visível a olho nu*':'de dia'}</td></tr>`).join('')}</tbody></table><p class="stamp">*Céu escuro no local; a estação precisa estar iluminada pelo Sol para brilhar.</p>`:'<p>Nenhuma passagem acima de 10° nas próximas 24 horas.</p>'}`}
+  return h}
+function sunAngleTimes(date,lat,lng,h){const lw=RAD*-lng,phi=RAD*lat,d=toD(date),n=Math.round(d-0.0009-lw/(2*Math.PI)),ds=0.0009+lw/(2*Math.PI)+n,M=solM(ds),L=eclL(M),dec=decOf(L,0),Jn=J2000+ds+0.0053*Math.sin(M)-0.0069*Math.sin(2*L);
+  const w=Math.acos((Math.sin(h*RAD)-Math.sin(phi)*Math.sin(dec))/(Math.cos(phi)*Math.cos(dec)));if(isNaN(w))return[null,null];const a=0.0009+(w+lw)/(2*Math.PI)+n,Js=J2000+a+0.0053*Math.sin(M)-0.0069*Math.sin(2*L);return[fromJ(Jn-(Js-Jn)),fromJ(Js)]}
+/* ---------- aba Águas ---------- */
+function renderWaterPane(){const ul=$('#paneW');if(!ul||ul.hidden)return;const q=filt.q;const rows=[];
+  const pass=NV?[...NV.passagens].map(p=>({p,s:passStats(p)})).filter(x=>!q||ptName(x.p.nome).toLowerCase().includes(q)).sort((a,b)=>b.s.a7-a.s.a7):[];
+  const rios=RV?RV.estacoes.map(r=>({r,s:riverStats(r)})).filter(x=>!q||(x.r.rio+' '+x.r.local).toLowerCase().includes(q)).sort((a,b)=>b.s.sev-a.s.sev||b.s.now-a.s.now):[];
+  const sea=[];if(MC&&MV){const hi=mvIdx();MC.v.forEach((v,i)=>{if(v)sea.push({i,v,w:windAt(MV.v[i],hi)})})}
+  const top=(arr_,f,n=5)=>[...arr_].filter(x=>f(x)!=null).sort((a,b)=>f(b)-f(a)).slice(0,n);
+  const item=(id,col,h3,p,tv)=>`<li><button class="item" type="button" data-w="${esc(id)}"><span class="sw" style="background:${col}"></span><span><h3>${esc(h3)}</h3><p>${esc(p)}</p></span><span class="tv">${esc(tv)}</span></button></li>`;
+  if(pass.length){rows.push(`<li class="grp">Passagens marítimas · navios por dia</li>`);for(const {p,s} of pass)rows.push(item(p.id,s.var<-0.3?'#ff9a2e':'#ffd696',ptName(p.nome),`${s.var>=0?'+':''}${nf(s.var*100)}% vs. 30 dias · até ${fmtD(s.dia)}`,nf(s.a7)))}
+  if(rios.length){rows.push(`<li class="grp">Grandes rios · vazão (m³/s)</li>`);for(const {r,s} of rios)rows.push(item(r.id,s.sev>=2?(s.st.includes('vazante')?'#e8b04a':'#4f8bff'):'#7fd0ff',`${r.rio} — ${r.local}`,`${s.st} · ${s.tr>=0?'▲':'▼'}${nf(Math.abs(s.tr*100))}% em 7 dias`,nf(s.now)))}
+  if(sea.length&&!q){const ll=x=>`${nf(Math.abs(MV.pts[x.i][0]),0)}°${MV.pts[x.i][0]<0?'S':'N'} ${nf(Math.abs(MV.pts[x.i][1]),0)}°${MV.pts[x.i][1]<0?'O':'L'}`;
+    rows.push(`<li class="grp">Ondas mais altas</li>`);for(const x of top(sea,x=>x.v[2]))rows.push(item('o:'+x.i,'#7fe6ff',`Ondas de ${nf(x.v[2],1)} m`,ll(x)+(x.v[4]?` · período ${nf(x.v[4])} s`:''),nf(x.v[2],1)+' m'));
+    rows.push(`<li class="grp">Correntes mais fortes</li>`);for(const x of top(sea,x=>x.v[0]))rows.push(item('o:'+x.i,CUR(x.v[0]),`Corrente de ${nf(x.v[0],1)} km/h para ${dirName(x.v[1])}`,ll(x),nf(x.v[0],1)));
+    rows.push(`<li class="grp">Ventos mais fortes no mar</li>`);for(const x of top(sea,x=>x.w?x.w[0]:null))rows.push(item('o:'+x.i,COLF.w(x.w[0]/10*3.6),`Vento de ${nf(x.w[0]/10*3.6)} km/h de ${dirName(x.w[1])}`,ll(x)+` · ar ${nf(x.w[2]/10,1)} °C`,nf(x.w[0]/10*3.6)));
+    rows.push(`<li class="grp">Mar mais quente e mais frio</li>`);for(const x of [...top(sea,x=>x.v[5],3),...top(sea,x=>x.v[5]==null?null:-x.v[5],3)])rows.push(item('o:'+x.i,SST(x.v[5]),`Superfície do mar a ${nf(x.v[5],1)} °C`,ll(x),nf(x.v[5],1)+'°'))}
+  if(!rows.length)rows.push('<li class="empty">Carregando dados das águas…</li>');ul.innerHTML=rows.join('');ul.querySelectorAll('[data-w]').forEach(b=>b.addEventListener('click',()=>{openFocus('w',b.dataset.w);if(innerWidth<=720)toggleSide(false)}));$('#nW').textContent=(pass.length+rios.length)||''}
+/* ---------- céu: seções extras ---------- */
+function skyExtras(){const now=new Date();let h='';const al=CEU?arr(CEU.alertas):[];
+  h+=`<h4>Alertas do céu e do espaço</h4>`;const items=[];
+  for(const a of al.slice(0,8))items.push(`<div class="row"><span><b>${esc(SWPT(a.titulo)||a.id)}</b>${a.escala?` · escala ${esc(a.escala)}`:''}<br><small style="color:var(--mute)">NOAA SWPC</small></span><span>${esc(fmtDT(a.t))}</span></div>`);
+  for(const n of arr(CEU&&CEU.asteroides).filter(x=>x.dist_ld<=1.5&&new Date(x.t.replace(/-(\w{3})-/,' $1 '))>now-2*DAYMS))items.push(`<div class="row"><span><b>Asteroide ${esc(n.nome)} passa a ${nf(n.dist_ld,2)} distância lunar</b><br><small style="color:var(--mute)">${nf(n.vel_kms,1)} km/s · NASA JPL</small></span><span>${esc(n.t)}</span></div>`);
+  for(const sh of showersNow(now).filter(x=>x.ativo))items.push(`<div class="row"><span><b>Chuva de meteoros ativa: ${esc(sh.n)}</b><br><small style="color:var(--mute)">pico ${esc(fmtD(sh.peak.toISOString().slice(0,10)))} · até ${sh.zhr}/h</small></span><span>até ${esc(fmtD(sh.en.toISOString().slice(0,10)))}</span></div>`);
+  h+=items.length?items.join(''):'<p style="color:var(--mute)">Nenhum alerta espacial nas últimas 96 horas.</p>';
+  if(SATS.length&&window.satellite){h+=`<h4>Estações e telescópios em órbita agora</h4>`;for(const s of SATS){const p=satPos(s);if(p)h+=`<div class="row"><span><b>${esc(s.nome)}</b><br><small style="color:var(--mute)">${nf(Math.abs(p.lat),1)}° ${p.lat<0?'S':'N'}, ${nf(Math.abs(p.lng),1)}° ${p.lng<0?'O':'L'}</small></span><span>${nf(p.h)} km<br><small style="color:var(--mute)">${nf(p.v*3600)} km/h</small></span></div>`}}
+  const pl=planets(now);h+=`<h4>Planetas</h4>${pl.map(p=>`<div class="row"><span><b>${esc(p.n)}</b><br><small style="color:var(--mute)">${p.elong<15?'perto do Sol, sem observação':`${nf(p.elong)}° do Sol · visível ${p.east?'ao anoitecer, a oeste':'de madrugada, a leste'}`}</small></span><span>${nf(p.dist,2)} UA<br><small style="color:var(--mute)">${p.mag<=1.5?'a olho nu':p.mag<6.5?'olho nu em céu escuro':'telescópio'}</small></span></div>`).join('')}`;
+  const ast=arr(CEU&&CEU.asteroides).slice().sort((a,b)=>a.dist_au-b.dist_au).slice(0,6);if(ast.length)h+=`<h4>Asteroides que passam perto (60 dias)</h4>${ast.map(n=>`<div class="row"><span><b>${esc(n.nome)}</b><br><small style="color:var(--mute)">${nf(n.vel_kms,1)} km/s${n.h?` · magnitude absoluta ${nf(n.h,1)}`:''}</small></span><span>${nf(n.dist_ld,2)} DL<br><small style="color:var(--mute)">${esc(n.t)}</small></span></div>`).join('')}<p style="color:var(--mute);font-size:12px">DL = distância Terra–Lua (384 mil km). Nenhum dos objetos listados tem risco de impacto.</p>`;
+  const bo=arr(CEU&&CEU.bolidos).slice(0,5);if(bo.length)h+=`<h4>Bólidos recentes</h4>${bo.map(b=>`<div class="row"><span><b>${esc(fmtD(b.t.slice(0,10)))} ${esc(b.t.slice(0,4))}</b><br><small style="color:var(--mute)">${nf(Math.abs(b.lat),1)}° ${b.lat<0?'S':'N'}, ${nf(Math.abs(b.lng),1)}° ${b.lng<0?'O':'L'}${b.alt_km?` · ${nf(b.alt_km)} km de altitude`:''}</small></span><span>${b.impacto_kt!=null?nf(b.impacto_kt,2)+' kt':''}</span></div>`).join('')}`;
+  const sh=showersNow(now).slice(0,5);h+=`<h4>Chuvas de meteoros</h4>${sh.map(x=>`<div class="row"><span><b>${esc(x.n)}</b>${x.ativo?' · ativa':''}<br><small style="color:var(--mute)">${esc(fmtD(x.st.toISOString().slice(0,10)))} a ${esc(fmtD(x.en.toISOString().slice(0,10)))} · até ${x.zhr}/h</small></span><span>pico ${esc(fmtD(x.peak.toISOString().slice(0,10)))}</span></div>`).join('')}`;
+  return h}
+/* ---------- clique no oceano e painel de camadas ---------- */
+function oceanClick(co){if(!co||!MV)return false;const s=nearestSea(co.lat,co.lng,520);if(!s)return false;openFocus('w','o:'+s.i);return true}
+function buildOvPanel(){const box=$('#ovpop');const L=[['corr','Correntes oceânicas'],['vento','Vento no mar e em terra'],['rios','Rios e vazões'],['rotas','Rotas marítimas e passagens'],['crep','Terminador e crepúsculos'],['sat','Satélites (ISS, Tiangong, Hubble)']];
+  box.innerHTML=`<h5 style="margin-top:0">Camadas sobre o globo</h5>${L.map(([k,n])=>`<label class="ck"><input type="checkbox" data-ov="${k}" ${ov[k]?'checked':''}> ${n}</label>`).join('')}
+   <label class="ck"><input type="checkbox" data-f="org" ${filt.org?'checked':''}> Órgãos de monitoramento</label><label class="ck"><input type="checkbox" data-f="fen" ${filt.fen?'checked':''}> Fenômenos climáticos</label><label class="ck"><input type="checkbox" data-f="aur" ${filt.aur?'checked':''}> Oval de auroras</label>
+   <p style="margin:8px 0 0;font-size:11.5px">Vento e rotas desenham milhares de linhas; em computadores simples, mantenha-os desligados.</p>`;
+  box.querySelectorAll('[data-ov]').forEach(c=>c.addEventListener('change',()=>{ov[c.dataset.ov]=c.checked;saveOv();flush()}));
+  box.querySelectorAll('[data-f]').forEach(c=>c.addEventListener('change',()=>{const k=c.dataset.f;filt[k]=c.checked;const b={org:'#borg',fen:'#bfen',aur:'#baur'}[k];$(b).setAttribute('aria-pressed',filt[k]);if(k==='aur')particles(true);flush()}))}
+
+function loadWater(announce){const tasks=[['mar_vento.json',j=>{MV=j}],['mar_correntes.json',j=>{MC=j}],['rios_vazao.json',j=>{RV=j}],['navegacao.json',j=>{NV=j}],['ceu.json',j=>{CEU=j;satInit()}],['ar.json',j=>{AR=j}]];
+  Promise.all(tasks.map(([f,fn])=>J(f).then(fn).catch(()=>{}))).then(()=>{refreshWater();if(K.c.store.size||EVRAW.length)mergeEvents(announce);renderWaterPane();if(tab==='k')renderSky();particles(true);flush()})}
+$('#bov').addEventListener('click',()=>{buildOvPanel();$('#ovpop').style.top=($('#hdr').getBoundingClientRect().bottom+8)+'px';tog($('#bov'),$('#ovpop'))});
+setInterval(()=>{if(!ov.sat||!SATS.length||document.hidden)return;satData();if(HTMLARR.length)globe.htmlElementsData([...HTMLARR]);if(tab==='k'&&!$('#paneK').matches(':hover'))renderSky()},5000);
+
 /* ================= dados ao vivo ================= */
 const st=(cls,txt)=>{$('#ldot').className='dot '+cls;$('#lstate').textContent=txt};
 function showMeta(m){lastMeta=m;const t=m&&m.atualizadoEm;$('#lupd').textContent=t?`Coleta ${rel(t)}`:'';
@@ -1059,14 +1307,15 @@ function applySpace(j){SP=j;const k=+(j.kpAgora??(j.kp&&j.kp.length?j.kp[j.kp.le
 function applyAgora(j){const first=!AG;AG=j;particles(true);if(focus&&(focus.k==='s'||focus.k==='p'))renderBalloon();if(!first)log('Previsão dos Estados atualizada');flush()}
 const J=u=>fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()});
 Promise.all([J('eventos.json'),J('sistemas.json').catch(()=>[])])
-  .then(([c,e])=>{reconcile('e',e,false);reconcile('c',c,false);log(`${K.c.store.size} eventos e alertas e ${K.e.store.size} sistemas carregados`)})
+  .then(([c,e])=>{reconcile('e',e,false);EVRAW=arr(c);mergeEvents(false);log(`${K.c.store.size} eventos e alertas e ${K.e.store.size} sistemas carregados`)})
   .catch(()=>st('warn','Falha ao carregar os eventos'));
 J('agora.json').then(applyAgora).catch(()=>st('warn','Falha ao carregar a previsão'));
 J('espaco.json').then(applySpace).catch(()=>{});
+loadWater(false);J('rotas.json').then(j=>{GEO_L=arr(j);flush()}).catch(()=>{});J('rios_geo.json').then(j=>{GEO_R=arr(j);flush()}).catch(()=>{});
 J('meta.json').then(showMeta).catch(()=>{});
 let lastStamp='';
 setInterval(()=>{J('meta.json').then(m=>{showMeta(m);if(m.atualizadoEm===lastStamp)return;const fresh=lastStamp!=='';lastStamp=m.atualizadoEm;if(!fresh)return;
-  J('eventos.json').then(l=>reconcile('c',l,true)).catch(()=>{});J('sistemas.json').then(l=>reconcile('e',l,true)).catch(()=>{});
+  J('eventos.json').then(l=>{EVRAW=arr(l);mergeEvents(true)}).catch(()=>{});loadWater(true);J('sistemas.json').then(l=>reconcile('e',l,true)).catch(()=>{});
   J('agora.json').then(applyAgora).catch(()=>{});J('espaco.json').then(applySpace).catch(()=>{});if(PV){PV=null;PVp=null;loadPV()}}).catch(()=>{})},300000);
 J('meta.json').then(m=>{lastStamp=m.atualizadoEm}).catch(()=>{});
 setInterval(()=>{if(AG){particles();if(focus&&focus.k==='s'&&!bal.matches(':hover'))renderBalloon()}},60000);

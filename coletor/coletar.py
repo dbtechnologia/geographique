@@ -783,6 +783,18 @@ ORG = [
  {'id': 'swpc', 'sigla': 'SWPC', 'nome': 'Centro de Previsão do Clima Espacial (NOAA)', 'tipo': 'Clima espacial', 'lat': 39.99, 'lng': -105.26, 'local': 'Boulder, EUA', 'prio': 2,
   'resumo': 'Monitora o Sol, o vento solar e as tempestades geomagnéticas que produzem auroras e afetam satélites, GPS e redes elétricas.', 'papel': 'Fonte do índice Kp, das escalas R/S/G e da previsão de auroras exibida no globo.',
   'fontes': [{'n': 'NOAA SWPC', 'u': 'https://www.swpc.noaa.gov/'}], 'liga': {}},
+ {'id': 'portwatch', 'sigla': 'PortWatch', 'nome': 'IMF PortWatch — tráfego marítimo por satélite (AIS)', 'tipo': 'Navegação', 'lat': 38.899, 'lng': -77.044, 'local': 'FMI, Washington, EUA', 'prio': 2,
+  'resumo': 'Conta diariamente os navios que cruzam os principais estreitos e canais do mundo a partir de sinais AIS captados por satélite.', 'papel': 'Fonte do fluxo de navios (petroleiros, porta-contêineres, graneleiros) nas passagens marítimas exibidas no globo.',
+  'fontes': [{'n': 'IMF PortWatch', 'u': 'https://portwatch.imf.org/'}], 'liga': {}},
+ {'id': 'glofas', 'sigla': 'GloFAS', 'nome': 'Sistema Global de Alerta de Cheias (Copernicus)', 'tipo': 'Hidrologia', 'lat': 45.81, 'lng': 8.63, 'local': 'JRC/ECMWF, Ispra, Itália', 'prio': 2,
+  'resumo': 'Modelo hidrológico global que estima a vazão diária dos rios e prevê cheias até 30 dias à frente.', 'papel': 'Fonte das vazões dos 50 grandes rios monitorados (via Open-Meteo Flood API).',
+  'fontes': [{'n': 'GloFAS', 'u': 'https://global-flood.emergency.copernicus.eu/'}], 'liga': {}},
+ {'id': 'cmems', 'sigla': 'CMEMS', 'nome': 'Copernicus Marine — correntes, ondas e temperatura do mar', 'tipo': 'Oceanografia', 'lat': 43.6, 'lng': 1.44, 'local': 'Mercator Ocean, Toulouse, França', 'prio': 2,
+  'resumo': 'Análises e previsões oceânicas globais: correntes de superfície, temperatura da superfície do mar e ondas.', 'papel': 'Fonte das correntes oceânicas e da temperatura do mar (via Open-Meteo Marine).',
+  'fontes': [{'n': 'Copernicus Marine Service', 'u': 'https://marine.copernicus.eu/'}], 'liga': {}},
+ {'id': 'cneos', 'sigla': 'CNEOS', 'nome': 'NASA/JPL — Centro de Estudos de Objetos Próximos da Terra', 'tipo': 'Astronomia', 'lat': 34.2, 'lng': -118.17, 'local': 'Pasadena, EUA', 'prio': 2,
+  'resumo': 'Calcula órbitas e aproximações de asteroides e cometas e registra bólidos (meteoros muito brilhantes) detectados por sensores do governo dos EUA.', 'papel': 'Fonte das aproximações de asteroides dos próximos 60 dias e dos bólidos do último ano.',
+  'fontes': [{'n': 'CNEOS — aproximações', 'u': 'https://cneos.jpl.nasa.gov/ca/'}, {'n': 'CNEOS — bólidos', 'u': 'https://cneos.jpl.nasa.gov/fireballs/'}], 'liga': {}},
  {'id': 'smn-ar', 'sigla': 'SMN', 'nome': 'Servicio Meteorológico Nacional (Argentina)', 'tipo': 'Serviço meteorológico', 'lat': -34.58, 'lng': -58.48, 'local': 'Buenos Aires, Argentina', 'prio': 3,
   'resumo': 'Serviço meteorológico argentino; emite alertas por província.', 'papel': 'Avisos de tempestades, ondas de calor e Zonda.',
   'fontes': [{'n': 'SMN Argentina — alertas', 'u': 'https://www.smn.gob.ar/alertas'}], 'liga': {'a2': ['AR']}},
@@ -828,6 +840,235 @@ def link_systems(sp):
         out.append(r)
     return out
 
+# ---------------------------------------------------------------- águas: oceanos, rios e navegação
+SLOW = ('--tudo' in sys.argv) or (NOW.hour % 6 == 0) or os.environ.get('COLETA_COMPLETA') == '1'
+PUBLICAR = ['agora.json', 'previsao.json', 'eventos.json', 'sistemas.json', 'espaco.json', 'ceu.json', 'mar_vento.json', 'navegacao.json', 'meta.json']
+
+def ocean_points():
+    from shapely.geometry import shape, Point
+    from shapely.ops import unary_union
+    d = get('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_land.geojson', timeout=60)
+    land = unary_union([shape(f['geometry']) for f in d['features']]).buffer(0.6)
+    pts = []
+    lat = -67.5
+    while lat <= 75:
+        lng = -180 + (3.75 if int((lat + 67.5) / 7.5) % 2 else 0)
+        while lng < 180:
+            if not land.contains(Point(lng, lat)):
+                pts.append((round(lat, 2), round(lng, 2)))
+            lng += 7.5
+        lat += 7.5
+    return pts
+
+def collect_sea_wind(pts):
+    """Vento, temperatura do ar e pressão sobre o mar (MET Norway) a cada coleta."""
+    def job(i, la, ln):
+        js = get(f'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={la:.2f}&lon={ln:.2f}', tries=2, timeout=40)
+        ts = js['properties']['timeseries']
+        start = NOW.replace(minute=0, second=0, microsecond=0) - timedelta(hours=1)
+        rows = [e for e in ts if datetime.strptime(e['time'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc) >= start][:24]
+        ser = [[round(r['data']['instant']['details'].get('wind_speed', 0) * 10), round(r['data']['instant']['details'].get('wind_from_direction', 0)),
+                round(r['data']['instant']['details'].get('air_temperature', 0) * 10)] for r in rows]
+        p = rows[0]['data']['instant']['details'].get('air_pressure_at_sea_level') if rows else None
+        return i, {'t0': rows[0]['time'][:16] + 'Z' if rows else ISO, 's': ser, 'b': round(p) if p else None}
+    out = [None] * len(pts); fails = 0
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        futs = [ex.submit(job, i, la, ln) for i, (la, ln) in enumerate(pts)]
+        for f in as_completed(futs):
+            try:
+                i, v = f.result(); out[i] = v
+            except Exception:
+                fails += 1
+    STATUS['MET Norway (mar)'] = {'ok': len(pts) - fails, 'falhas': fails}
+    return {'atualizado': ISO, 'pts': [[la, ln] for la, ln in pts], 'v': out}
+
+def collect_marine(pts):
+    """Correntes oceânicas, ondas e temperatura da superfície do mar (Open-Meteo Marine / Copernicus)."""
+    res = [None] * len(pts); fails = 0
+    for i in range(0, len(pts), 100):
+        part = pts[i:i + 100]
+        url = ('https://marine-api.open-meteo.com/v1/marine?latitude=' + ','.join(str(p[0]) for p in part) + '&longitude=' + ','.join(str(p[1]) for p in part) +
+               '&current=wave_height,wave_direction,wave_period,ocean_current_velocity,ocean_current_direction,sea_surface_temperature,swell_wave_height&timezone=GMT')
+        try:
+            js = get(url, timeout=90); js = js if isinstance(js, list) else [js]
+            for j, r in enumerate(js):
+                c = r.get('current') or {}
+                v = [c.get('ocean_current_velocity'), c.get('ocean_current_direction'), c.get('wave_height'), c.get('wave_direction'), c.get('wave_period'), c.get('sea_surface_temperature'), c.get('swell_wave_height')]
+                if any(x is not None for x in v):
+                    res[i + j] = [None if x is None else round(x, 2) for x in v]
+        except Exception:
+            fails += 1
+        time.sleep(0.8)
+    STATUS['Open-Meteo Marine'] = {'ok': sum(1 for r in res if r), 'lotes_falhos': fails}
+    return {'atualizado': ISO, 'pts': [[la, ln] for la, ln in pts], 'v': res,
+            'campos': ['corrente_kmh', 'corrente_para_graus', 'onda_m', 'onda_de_graus', 'periodo_s', 'tsm_c', 'swell_m']}
+
+RIOS = [
+ ('Amazonas', 'Óbidos (PA)', -2.12, -55.31, 'BR'), ('Negro', 'Manaus (AM)', -3.06, -60.25, 'BR'), ('Solimões', 'Manacapuru (AM)', -3.31, -60.61, 'BR'), ('Madeira', 'Porto Velho (RO)', -9.04, -64.22, 'BR'), 
+ ('Xingu', 'Altamira (PA)', -3.2, -52.2, 'BR'), ('Tapajós', 'Itaituba (PA)', -4.48, -56.28, 'BR'), ('São Francisco', 'Juazeiro (BA)', -9.41, -40.5, 'BR'),
+ ('Paraná', 'Foz do Iguaçu (PR)', -25.71, -54.69, 'BR'), ('Grande', 'Igarapava (SP/MG)', -20.14, -48.07, 'BR'), ('Paranaíba', 'Itumbiara (GO/MG)', -18.41, -49.21, 'BR'), ('Paraguai', 'Ladário (MS)', -19.0, -57.59, 'BR'),
+ ('Uruguai', 'Uruguaiana (RS)', -29.45, -56.89, 'BR'), ('Jacuí', 'Rio Pardo (RS)', -29.99, -52.37, 'BR'), ('Iguaçu', 'União da Vitória (PR)', -26.23, -51.08, 'BR'), 
+ ('Paraná', 'Rosário (Argentina)', -32.85, -60.72, 'AR'), ('Orinoco', 'Ciudad Bolívar (Venezuela)', 8.34, -63.25, 'VE'), ('Magdalena', 'Calamar (Colômbia)', 10.35, -74.92, 'CO'), 
+ ('Mississippi', 'Vicksburg (EUA)', 32.02, -91.11, 'US'), ('Missouri', 'Hermann (EUA)', 38.71, -91.44, 'US'), ('Ohio', 'Cairo (EUA)', 36.9, -89.17, 'US'), ('Colúmbia', 'The Dalles (EUA)', 45.61, -121.17, 'US'),
+ ('São Lourenço', 'Québec (Canadá)', 46.9, -70.9, 'CA'), ('Mackenzie', 'Tsiigehtchic (Canadá)', 67.55, -133.95, 'CA'), ('Yukon', 'Pilot Station (EUA)', 61.93, -162.88, 'US'),
+ ('Nilo', 'Cartum (Sudão)', 15.6, 32.53, 'SD'), ('Nilo', 'Assuã (Egito)', 24.39, 32.89, 'EG'), ('Congo', 'Kinshasa (RD Congo)', -4.6, 15.0, 'CD'), ('Níger', 'Niamey (Níger)', 13.2, 2.3, 'NE'), 
+ ('Zambeze', 'Tete (Moçambique)', -16.16, 33.59, 'MZ'), ('Danúbio', 'Ceatal Izmail (Romênia)', 45.2, 28.7, 'RO'), ('Reno', 'Lobith (Países Baixos)', 51.86, 5.81, 'NL'), ('Elba', 'Neu Darchau (Alemanha)', 53.23, 10.89, 'DE'),
+ ('Pó', 'Pontelagoscuro (Itália)', 44.99, 11.71, 'IT'), ('Volga', 'Volgogrado (Rússia)', 48.6, 44.5, 'RU'), ('Ob', 'Salekhard (Rússia)', 66.6, 66.8, 'RU'), ('Ienissei', 'Igarka (Rússia)', 67.4, 86.5, 'RU'),
+ ('Lena', 'Kyusyur (Rússia)', 71.0, 127.5, 'RU'), ('Amur', 'Khabarovsk (Rússia)', 48.8, 135.4, 'RU'), ('Yangtzé', 'Datong (China)', 30.77, 117.62, 'CN'), ('Amarelo', 'Lijin (China)', 37.7, 118.6, 'CN'), 
+ ('Mekong', 'Pakse (Laos)', 15.0, 105.8, 'LA'), ('Ganges', 'Farakka (Índia)', 24.8, 87.9, 'IN'), ('Brahmaputra', 'Bahadurabad (Bangladesh)', 25.1, 89.7, 'BD'), ('Indo', 'Kotri (Paquistão)', 25.67, 68.31, 'PK'), 
+ ('Irrawaddy', 'Pyay (Mianmar)', 18.8, 95.2, 'MM'), ('Eufrates', 'Hit (Iraque)', 33.6, 42.8, 'IQ'), ('Murray', 'Euston (Austrália)', -34.58, 142.75, 'AU'), ('Orange', 'Vioolsdrif (África do Sul)', -28.76, 17.72, 'ZA'),
+]
+
+def collect_rivers():
+    out = []; fails = 0
+    for i in range(0, len(RIOS), 25):
+        part = RIOS[i:i + 25]
+        url = ('https://flood-api.open-meteo.com/v1/flood?latitude=' + ','.join(str(r[2]) for r in part) + '&longitude=' + ','.join(str(r[3]) for r in part) +
+               '&daily=river_discharge,river_discharge_max,river_discharge_min&past_days=60&forecast_days=14')
+        try:
+            js = get(url, timeout=90); js = js if isinstance(js, list) else [js]
+            for r, j in zip(part, js):
+                d = j.get('daily') or {}
+                q = d.get('river_discharge') or []
+                if not q or max([x or 0 for x in q]) < 30:
+                    continue
+                out.append({'id': 'rio-' + norm(r[0] + ' ' + r[1]).replace(' ', '-'), 'rio': r[0], 'local': r[1], 'lat': r[2], 'lng': r[3], 'a2': r[4], 'd0': (d.get('time') or [''])[0],
+                            'q': [None if x is None else round(x) for x in q], 'qmax': [None if x is None else round(x) for x in (d.get('river_discharge_max') or [])],
+                            'qmin': [None if x is None else round(x) for x in (d.get('river_discharge_min') or [])], 'hoje': 60})
+        except Exception:
+            fails += 1
+        time.sleep(0.8)
+    STATUS['GloFAS (rios)'] = {'ok': len(out), 'lotes_falhos': fails}
+    return {'atualizado': ISO, 'fonte': 'GloFAS v4 via Open-Meteo Flood API', 'estacoes': out}
+
+def collect_shipping():
+    base = 'https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services'
+    try:
+        loc = get(base + '/PortWatch_chokepoints_database/FeatureServer/0/query?where=1%3D1&outFields=portid,portname,country&outSR=4326&f=json', timeout=60)
+        pts = {f['attributes']['portid']: {'nome': f['attributes']['portname'], 'pais': f['attributes'].get('country') or '', 'lat': round(f['geometry']['y'], 3), 'lng': round(f['geometry']['x'], 3)} for f in loc['features']}
+        since = (NOW - timedelta(days=45)).strftime('%Y-%m-%d')
+        rows = []
+        off = 0
+        while True:
+            q = get(base + f"/Daily_Chokepoints_Data/FeatureServer/0/query?where=date%3E%3D%27{since}%27&outFields=date,portid,n_total,n_tanker,n_container,n_dry_bulk,n_cargo,capacity&orderByFields=date&resultOffset={off}&resultRecordCount=2000&f=json", timeout=60)
+            fs = q.get('features') or []
+            rows += [f['attributes'] for f in fs]
+            if len(fs) < 2000: break
+            off += 2000
+        by = {}
+        for r in rows:
+            by.setdefault(r['portid'], []).append(r)
+        out = []
+        for pid, info in pts.items():
+            rs = sorted(by.get(pid, []), key=lambda r: r['date'])
+            if not rs: continue
+            out.append({'id': 'pass-' + pid, **info, 'dias': [r['date'] for r in rs], 'total': [r['n_total'] for r in rs], 'petroleiros': [r['n_tanker'] for r in rs],
+                        'conteineres': [r['n_container'] for r in rs], 'graneleiros': [r['n_dry_bulk'] for r in rs], 'capacidade': [r['capacity'] for r in rs]})
+        STATUS['IMF PortWatch'] = {'ok': len(out)}
+        return {'atualizado': ISO, 'fonte': 'IMF PortWatch (AIS)', 'passagens': out}
+    except Exception as e:
+        STATUS['IMF PortWatch'] = {'erro': str(e)[:80]}
+        return {'atualizado': ISO, 'passagens': []}
+
+def build_static_geo():
+    """Rotas marítimas e rios (geometria fixa, gerada uma vez)."""
+    from shapely.geometry import shape
+    lanes = get('https://raw.githubusercontent.com/newzealandpaul/Shipping-Lanes/main/data/Shipping_Lanes_v1.geojson', timeout=120)
+    L = []
+    for f in lanes['features']:
+        g = shape(f['geometry']).simplify(0.15)
+        typ = (f.get('properties') or {}).get('Type') or 'Major'
+        for part in (g.geoms if g.geom_type.startswith('Multi') else [g]):
+            cs = [[round(y, 2), round(x, 2)] for x, y in part.coords]
+            if len(cs) > 1: L.append({'t': typ, 'p': cs})
+    rv = get('https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_50m_rivers_lake_centerlines.geojson', timeout=120)
+    R = []
+    for f in rv['features']:
+        pr = f['properties']
+        if (pr.get('featurecla') or '').lower().startswith('lake'): continue
+        g = shape(f['geometry']).simplify(0.04)
+        for part in (g.geoms if g.geom_type.startswith('Multi') else [g]):
+            cs = [[round(y, 2), round(x, 2)] for x, y in part.coords]
+            if len(cs) > 1: R.append({'n': pr.get('name_pt') or pr.get('name') or '', 'r': pr.get('scalerank', 9), 'p': cs})
+    dump('rotas.json', L); dump('rios_geo.json', R)
+
+# ---------------------------------------------------------------- céu: alertas espaciais, bólidos, asteroides, satélites
+SAT_IDS = [(25544, 'Estação Espacial Internacional (ISS)'), (48274, 'Estação Espacial Tiangong (China)'), (20580, 'Telescópio Espacial Hubble')]
+
+def collect_sky():
+    out = {'atualizado': ISO}
+    try:
+        al = get('https://services.swpc.noaa.gov/products/alerts.json')
+        items = []
+        for a in al:
+            t = pdt((a.get('issue_datetime') or '').replace(' ', 'T')[:19])
+            if not t or NOW - t > timedelta(days=4): continue
+            msg = a.get('message') or ''
+            head = next((ln.strip() for ln in msg.splitlines() if re.match(r'^(ALERT|WARNING|WATCH|SUMMARY|EXTENDED WARNING|CANCEL)', ln.strip())), '')
+            scale = re.search(r'NOAA Scale:\s*([GRS]\d)', msg)
+            items.append({'id': a.get('product_id'), 't': t.strftime('%Y-%m-%dT%H:%M:%SZ'), 'titulo': head[:140], 'escala': scale.group(1) if scale else '', 'texto': re.sub(r'\s+', ' ', msg)[:700]})
+        out['alertas'] = sorted(items, key=lambda x: x['t'], reverse=True)[:30]
+    except Exception as e:
+        STATUS['NOAA SWPC alertas'] = {'erro': str(e)[:60]}
+    try:
+        fb = get('https://ssd-api.jpl.nasa.gov/fireball.api?date-min=' + (NOW - timedelta(days=365)).strftime('%Y-%m-%d') + '&req-loc=true')
+        F = fb['fields']; rows = []
+        for r in fb.get('data', []):
+            d = dict(zip(F, r))
+            la = float(d['lat']) * (-1 if d['lat-dir'] == 'S' else 1); lo = float(d['lon']) * (-1 if d['lon-dir'] == 'W' else 1)
+            rows.append({'t': d['date'], 'lat': la, 'lng': lo, 'energia': float(d['energy']) if d.get('energy') else None, 'impacto_kt': float(d['impact-e']) if d.get('impact-e') else None,
+                         'alt_km': float(d['alt']) if d.get('alt') else None, 'vel_kms': float(d['vel']) if d.get('vel') else None})
+        out['bolidos'] = rows[:40]
+    except Exception as e:
+        STATUS['NASA JPL bólidos'] = {'erro': str(e)[:60]}
+    try:
+        cad = get('https://ssd-api.jpl.nasa.gov/cad.api?dist-max=0.05&date-min=' + (NOW - timedelta(days=3)).strftime('%Y-%m-%d') + '&date-max=%2B60&sort=date&diameter=true')
+        F = cad['fields']; rows = []
+        for r in cad.get('data', []):
+            d = dict(zip(F, r))
+            rows.append({'nome': d['des'], 't': d['cd'], 'dist_au': float(d['dist']), 'dist_ld': round(float(d['dist']) * 389.17, 2), 'vel_kms': round(float(d['v_rel']), 1), 'h': float(d['h']) if d.get('h') else None,
+                         'diam_km': float(d['diameter']) if d.get('diameter') else None})
+        out['asteroides'] = rows
+    except Exception as e:
+        STATUS['NASA JPL asteroides'] = {'erro': str(e)[:60]}
+    sats = []
+    for sid, nm in SAT_IDS:
+        try:
+            j = get(f'https://tle.ivanstanojevic.me/api/tle/{sid}', tries=2, timeout=30)
+            sats.append({'id': sid, 'nome': nm, 'l1': j['line1'], 'l2': j['line2'], 'data': j.get('date')})
+        except Exception:
+            try:
+                j = get(f'https://api.wheretheiss.at/v1/satellites/{sid}/tles', tries=1, timeout=30)
+                sats.append({'id': sid, 'nome': nm, 'l1': j['line1'], 'l2': j['line2'], 'data': ISO})
+            except Exception:
+                pass
+    out['satelites'] = sats
+    STATUS['Céu (SWPC, JPL, TLE)'] = {'alertas': len(out.get('alertas', [])), 'bolidos': len(out.get('bolidos', [])), 'asteroides': len(out.get('asteroides', [])), 'satelites': len(sats)}
+    return out
+
+def collect_air_slow(order):
+    """Qualidade do ar em grade de 4 graus (economiza a cota da API)."""
+    grid = {}
+    for c in order:
+        k = (round(c['lat'] / 4) * 4, round(c['lng'] / 4) * 4)
+        grid.setdefault(k, []).append(c['idx'])
+    keys = list(grid); out = {}; fails = 0
+    for i in range(0, len(keys), 100):
+        part = keys[i:i + 100]
+        url = ('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + ','.join(str(k[0]) for k in part) + '&longitude=' + ','.join(str(k[1]) for k in part) +
+               '&current=european_aqi,us_aqi,pm2_5,pm10&timezone=GMT')
+        try:
+            js = get(url, timeout=60); js = js if isinstance(js, list) else [js]
+            for k, r in zip(part, js):
+                cur = r.get('current') or {}
+                v = [None if cur.get(x) is None else round(cur.get(x)) for x in ('us_aqi', 'european_aqi', 'pm2_5', 'pm10')]
+                for ci in grid[k]: out[ci] = v
+        except Exception:
+            fails += 1
+        time.sleep(0.8)
+    STATUS['Open-Meteo (ar)'] = {'pontos': len(keys), 'lotes_falhos': fails}
+    return {'atualizado': ISO, 'q': {str(k): v for k, v in out.items()}}
+
 # ---------------------------------------------------------------- principal
 def main():
     t0 = time.time()
@@ -849,9 +1090,8 @@ def main():
     sp = space()
     sistemas = link_systems(sp)
     log(len(EVS), 'eventos')
-    # previsão
+    # previsão nos Estados
     order, cell_of, wx = collect_weather(states)
-    air = collect_air(order)
     for i, s in enumerate(est):
         s['c'] = cell_of[i]
     agora, prev = [], []
@@ -859,10 +1099,37 @@ def main():
         if not w:
             agora.append(None); prev.append(None); continue
         H = w['H']
-        agora.append({'t0': w['t0'], 't': H['t'][:30], 's': H['s'][:30], 'p': H['p'][:30], 'w': H['w'][:30], 'q': air.get(c['idx'])})
-        HH = {k: H[k][:36] for k in ('t', 's', 'p', 'w', 'h', 'a', 'u')}
+        agora.append({'t0': w['t0'], 't': H['t'][:30], 's': H['s'][:30], 'p': H['p'][:30], 'w': H['w'][:30], 'd': H['d'][:30], 'g': H['g'][:30]})
+        HH = {k: H[k][:36] for k in ('t', 's', 'p', 'w', 'h', 'a', 'u', 'd', 'g')}
         now1 = {k: (H[k][0] if H[k] else None) for k in ('c', 'd', 'g', 'f', 'b')}
         prev.append({'t0': w['t0'], 'H': HH, 'N': now1, 'D': w['D'], 'z': w['alt']})
+    pub = list(PUBLICAR)
+    # águas e céu
+    try:
+        opts = ocean_points(); log(len(opts), 'pontos oceânicos')
+    except Exception as e:
+        opts = []; STATUS['Oceanos'] = {'erro': str(e)[:80]}
+    if opts:
+        dump('mar_vento.json', collect_sea_wind(opts))
+    else:
+        pub.remove('mar_vento.json')
+    dump('navegacao.json', collect_shipping())
+    dump('ceu.json', collect_sky())
+    if SLOW:
+        log('coleta completa: correntes, rios e qualidade do ar')
+        if opts:
+            m = collect_marine(opts)
+            if STATUS['Open-Meteo Marine']['ok'] > 100: dump('mar_correntes.json', m); pub.append('mar_correntes.json')
+        r = collect_rivers()
+        if r['estacoes']: dump('rios_vazao.json', r); pub.append('rios_vazao.json')
+        a = collect_air_slow(order)
+        if a['q']: dump('ar.json', a); pub.append('ar.json')
+    if '--estatico' in sys.argv or not os.path.exists(os.path.join(OUT, 'rotas.json')):
+        try:
+            build_static_geo()
+            if '--estatico' in sys.argv: pub += ['rotas.json', 'rios_geo.json']
+        except Exception as e:
+            STATUS['Geometria estática'] = {'erro': str(e)[:80]}
     dump('estados.json', est)
     dump('agora.json', {'atualizado': ISO, 'sym': SYM, 'cel': agora})
     dump('previsao.json', {'atualizado': ISO, 'sym': SYM, 'cel': prev})
@@ -870,7 +1137,8 @@ def main():
     dump('eventos.json', EVS)
     dump('sistemas.json', sistemas)
     dump('espaco.json', sp)
-    dump('meta.json', {'atualizadoEm': ISO, 'duracao_s': round(time.time() - t0), 'fontes': STATUS, 'eventos': len(EVS), 'estados': len(est), 'celulas': len(order)})
+    dump('meta.json', {'atualizadoEm': ISO, 'duracao_s': round(time.time() - t0), 'completa': SLOW, 'fontes': STATUS, 'eventos': len(EVS), 'estados': len(est), 'celulas': len(order),
+                       'publicar': pub})
     log('pronto em', round(time.time() - t0), 's')
 
 if __name__ == '__main__':
