@@ -1,0 +1,1068 @@
+{
+ "fen": [
+  {
+   "id": "el-nino",
+   "sigla": "EL NIÑO",
+   "nome": "El Niño 2026–2027",
+   "tipo": "Fenômeno climático",
+   "lat": -2,
+   "lng": -125,
+   "local": "Pacífico Equatorial (região Niño 3.4)",
+   "prio": 1,
+   "resumo": "El Niño perto do auge: em novembro, o índice mensal Niño-3.4 ficou em +2,3 °C e o leste do Pacífico seguiu esquentando, com +5,0 °C na região Niño-1+2 (NOAA/CPC, 10 dez 2026).",
+   "papel": "A NOAA prevê o pico em um ou dois meses e dá mais de 81% de chance de El Niño forte a muito forte até jan–mar 2027, com enfraquecimento no outono do Hemisfério Sul. A chance de um evento de intensidade histórica (índice relativo RONI de +2,5 °C ou mais) caiu para 1 em 4 em nov–jan. No Brasil, o Painel El Niño indica, para dez–fev, chuva abaixo da média no Norte e no Nordeste e entre a normal e acima da média no Sul e no Sudeste.",
+   "eventos": [
+    {
+     "data": "2026-06-11",
+     "texto": "NOAA declara condições de El Niño no Pacífico Equatorial."
+    },
+    {
+     "data": "2026-10-08",
+     "texto": "Boletim do CPC: Niño-3.4 em +2,1 °C; evento forte a muito forte provável."
+    },
+    {
+     "data": "2026-11-12",
+     "texto": "CPC: Niño-3.4 em +2,5 °C, com anomalias acima de 4 °C no leste do Pacífico.",
+     "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_disc_nov2026/ensodisc.shtml"
+    },
+    {
+     "data": "2026-12-10",
+     "texto": "CPC: Niño-3.4 recua para +2,3 °C, mas Niño-3 sobe a +3,6 °C e Niño-1+2 a +5,0 °C; cai a 1 em 4 a chance de evento histórico.",
+     "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml"
+    },
+    {
+     "data": "2027-01-14",
+     "texto": "Próxima discussão mensal do CPC.",
+     "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml"
+    }
+   ],
+   "fontes": [
+    {
+     "n": "NOAA CPC — discussão ENSO (10 dez 2026)",
+     "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml"
+    },
+    {
+     "n": "NOAA CPC — índice relativo RONI",
+     "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/"
+    },
+    {
+     "n": "Painel El Niño nº 6, nov 2026 (INPE, INMET, ANA, Cemaden e outros)",
+     "u": "https://dataserver.cptec.inpe.br/dataserver_diptc/web/Painel-Elnino/2026-2027/Painel-El-Ni%C3%B1o-06-novembro-2026.pdf"
+    },
+    {
+     "n": "NOAA CPC — discussão ENSO (nov 2026)",
+     "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_disc_nov2026/ensodisc.shtml"
+    }
+   ],
+   "liga": {
+    "cat": [
+     "Seca",
+     "Inundação"
+    ],
+    "a2": [
+     "BR",
+     "PE",
+     "EC",
+     "ID",
+     "AU",
+     "AR",
+     "UY",
+     "PH",
+     "PG"
+    ]
+   },
+   "verificado": "2026-12-27"
+  },
+  {
+   "id": "seca-norte-nordeste",
+   "sigla": "SECA BR",
+   "nome": "Seca no Norte e Nordeste do Brasil",
+   "tipo": "Fenômeno climático",
+   "lat": -6.5,
+   "lng": -45,
+   "local": "Norte e Nordeste do Brasil",
+   "prio": 1,
+   "resumo": "No Norte, a área com seca grave saltou de 8% para 29% entre setembro e outubro de 2026; no Nordeste, a seca extrema chegou a 4% do território (Painel El Niño nº 6).",
+   "papel": "No fim de novembro, os reservatórios do Nordeste tinham 43,1% da capacidade e 102 dos 389 açudes monitorados estavam abaixo de 20%. A ANA declarou escassez hídrica nos rios Tacutu e Maú (Roraima) até abril de 2027. A previsão para dez–fev é de chuva abaixo da média nas duas regiões. O mapa de novembro do Monitor de Secas, segundo a imprensa, já mostra seca extrema em 8% do Norte e em 26% do Acre.",
+   "eventos": [
+    {
+     "data": "2026-09-30",
+     "texto": "Monitor de Secas: seca grave (S2) em 8% da área do Norte."
+    },
+    {
+     "data": "2026-10-31",
+     "texto": "Seca grave chega a 29% do Norte e seca extrema a 4% do Nordeste.",
+     "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/ana-aponta-seca-grave-em-29-da-regiao-norte-e-reservatorios-do-sin-com-56-do-volume-util-na-6a-edicao-do-painel-el-nino-1"
+    },
+    {
+     "data": "2026-11-25",
+     "texto": "Nordeste: 102 açudes abaixo de 20% da capacidade.",
+     "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/ana-aponta-seca-grave-em-29-da-regiao-norte-e-reservatorios-do-sin-com-56-do-volume-util-na-6a-edicao-do-painel-el-nino-1"
+    },
+    {
+     "data": "2026-12-01",
+     "texto": "ANA e parceiros divulgam o Painel El Niño nº 6.",
+     "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/ana-aponta-seca-grave-em-29-da-regiao-norte-e-reservatorios-do-sin-com-56-do-volume-util-na-6a-edicao-do-painel-el-nino-1"
+    },
+    {
+     "data": "2026-12-19",
+     "texto": "Mapa de novembro: seca em 100% do Acre pelo quinto mês seguido.",
+     "u": "https://agazetadoacre.com/2026/12/noticias/geral/acre-tem-a-seca-mais-severa-do-brasil-e-registra-situacao-mais-critica-dos-ultimos-dois-anos/"
+    }
+   ],
+   "fontes": [
+    {
+     "n": "ANA — 6ª edição do Painel El Niño (1 dez 2026)",
+     "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/ana-aponta-seca-grave-em-29-da-regiao-norte-e-reservatorios-do-sin-com-56-do-volume-util-na-6a-edicao-do-painel-el-nino-1"
+    },
+    {
+     "n": "Painel El Niño nº 6 (PDF)",
+     "u": "https://dataserver.cptec.inpe.br/dataserver_diptc/web/Painel-Elnino/2026-2027/Painel-El-Ni%C3%B1o-06-novembro-2026.pdf"
+    },
+    {
+     "n": "Monitor de Secas (ANA)",
+     "u": "https://monitordesecas.ana.gov.br"
+    },
+    {
+     "n": "A Gazeta do Acre — mapa de novembro (19 dez 2026)",
+     "u": "https://agazetadoacre.com/2026/12/noticias/geral/acre-tem-a-seca-mais-severa-do-brasil-e-registra-situacao-mais-critica-dos-ultimos-dois-anos/"
+    }
+   ],
+   "liga": {
+    "fonte": [
+     "INMET"
+    ],
+    "txt": [
+     "Baixa Umidade",
+     "Seca",
+     "Incêndio"
+    ]
+   },
+   "verificado": "2026-12-27"
+  },
+  {
+   "id": "aquecimento-global",
+   "sigla": "+2 °C",
+   "nome": "Aquecimento global",
+   "tipo": "Indicador climático",
+   "lat": 14,
+   "lng": -38,
+   "local": "Média do planeta (marcador simbólico)",
+   "prio": 1,
+   "liga": {},
+   "resumo": "Novembro de 2026 foi o primeiro mês já registrado acima de 2 °C: 2,05 °C sobre a média de 1850–1900 (Copernicus/ERA5).",
+   "papel": "Passar de 2 °C em um mês não significa romper o limite do Acordo de Paris, que se refere a médias de décadas. Até novembro, 2026 era o 2º ano mais quente e tinha mais de 70% de chance de igualar ou superar 2024. A superfície do mar também teve o novembro mais quente, com 20,92 °C.",
+   "eventos": [
+    {
+     "data": "2026-11-09",
+     "texto": "OMM: média de jan–set em 1,47 °C acima do nível pré-industrial.",
+     "u": "https://wmo.int/resources/publication-series/state-of-climate-update-cop/state-of-climate-update-cop31"
+    },
+    {
+     "data": "2026-11-28",
+     "texto": "Maior anomalia diária do mês: 2,30 °C.",
+     "u": "https://climate.copernicus.eu/copernicus-november-2026-first-month-record-exceed-2degc-above-pre-industrial-levels"
+    },
+    {
+     "data": "2026-12-09",
+     "texto": "Copernicus divulga o balanço de novembro.",
+     "u": "https://climate.copernicus.eu/copernicus-november-2026-first-month-record-exceed-2degc-above-pre-industrial-levels"
+    }
+   ],
+   "fontes": [
+    {
+     "n": "Copernicus C3S — novembro de 2026 (9 dez 2026)",
+     "u": "https://climate.copernicus.eu/copernicus-november-2026-first-month-record-exceed-2degc-above-pre-industrial-levels"
+    },
+    {
+     "n": "Copernicus — perguntas sobre temperatura",
+     "u": "https://climate.copernicus.eu/temperature-qas"
+    },
+    {
+     "n": "OMM — State of the Climate Update COP31",
+     "u": "https://wmo.int/resources/publication-series/state-of-climate-update-cop/state-of-climate-update-cop31"
+    }
+   ],
+   "verificado": "2026-12-27"
+  },
+  {
+   "id": "furacoes-atlantico-2026",
+   "sigla": "ATL 2026",
+   "nome": "Temporada de furacões do Atlântico 2026",
+   "tipo": "Indicador climático",
+   "lat": 24,
+   "lng": -58,
+   "local": "Atlântico Norte",
+   "prio": 2,
+   "resumo": "Temporada encerrada em 30 de novembro, muito fraca: 10 tempestades nomeadas (4 abaixo da média) e um único furacão, Isaias, que chegou à categoria 3.",
+   "papel": "A energia ciclônica acumulada (ACE) somou 20,6, ou 83% abaixo da média de 1991–2020, com 1 morte direta e danos de US$ 1,1 bilhão nos EUA (balanço ainda parcial do NHC). O El Niño aumenta o cisalhamento do vento no Atlântico e dificulta a formação de furacões; no Pacífico leste e central, a energia foi recorde.",
+   "eventos": [
+    {
+     "data": "2026-06-17",
+     "texto": "Arthur, a primeira tempestade nomeada.",
+     "u": "https://www.nhc.noaa.gov/data/tcr/"
+    },
+    {
+     "data": "2026-10-06",
+     "texto": "Isaias se forma; atinge 105 nós (categoria 3).",
+     "u": "https://www.nhc.noaa.gov/data/tcr/"
+    },
+    {
+     "data": "2026-10-09",
+     "texto": "Isaias toca a Flórida, perto de Destin, como categoria 2.",
+     "u": "https://www.wptv.com/weather/tropical-weather/atlantic-hurricane-season-ends-with-one-hurricane-as-el-nino-fuels-record-pacific-activity"
+    },
+    {
+     "data": "2026-11-30",
+     "texto": "Fim oficial da temporada."
+    },
+    {
+     "data": "2027-06-01",
+     "texto": "Começo da temporada de 2027."
+    }
+   ],
+   "fontes": [
+    {
+     "n": "NOAA NHC — balanço da temporada 2026",
+     "u": "https://www.nhc.noaa.gov/data/tcr/"
+    },
+    {
+     "n": "WPTV — fim da temporada e recorde no Pacífico (30 nov 2026)",
+     "u": "https://www.wptv.com/weather/tropical-weather/atlantic-hurricane-season-ends-with-one-hurricane-as-el-nino-fuels-record-pacific-activity"
+    }
+   ],
+   "liga": {
+    "cat": [
+     "Ciclone tropical",
+     "Tempestade severa"
+    ],
+    "box": [
+     0,
+     60,
+     -100,
+     -10
+    ]
+   },
+   "verificado": "2026-12-27"
+  },
+  {
+   "id": "ozonio-antartico",
+   "sigla": "O₃",
+   "nome": "Buraco na camada de ozônio (Antártida)",
+   "tipo": "Indicador climático",
+   "lat": -82,
+   "lng": 20,
+   "local": "Estratosfera sobre a Antártida",
+   "prio": 2,
+   "resumo": "O buraco de 2026 fechou em 5 de dezembro, depois de um ano de tamanho incomum: média de 25 milhões de km² entre 7 de setembro e 13 de outubro (NASA/NOAA).",
+   "papel": "A posição no ranking depende da medida: é o 7º maior em 48 anos pela média de área da NASA e o 3º maior pelo pico diário do Copernicus (27,44 milhões de km²). A causa foi um vórtice polar forte e persistente, não um recuo do Protocolo de Montreal: a OMM mantém a previsão de volta ao nível de 1980 na Antártida na década de 2060.",
+   "eventos": [
+    {
+     "data": "2026-09-18",
+     "texto": "Maior extensão do ano, segundo a NASA.",
+     "u": "https://science.nasa.gov/earth/earth-observatory/ozone-hole-reaches-its-2026-maximum/"
+    },
+    {
+     "data": "2026-11-04",
+     "texto": "NASA e NOAA classificam o buraco como o 7º maior por área média.",
+     "u": "https://science.nasa.gov/earth/earth-observatory/ozone-hole-reaches-its-2026-maximum/"
+    },
+    {
+     "data": "2026-12-05",
+     "texto": "O buraco fecha de forma abrupta.",
+     "u": "https://wmo.int/media/news/unusually-large-2026-antarctic-ozone-hole-closes"
+    }
+   ],
+   "fontes": [
+    {
+     "n": "OMM — buraco de ozônio de 2026 se fecha (14 dez 2026)",
+     "u": "https://wmo.int/media/news/unusually-large-2026-antarctic-ozone-hole-closes"
+    },
+    {
+     "n": "Copernicus CAMS — fechamento abrupto",
+     "u": "https://atmosphere.copernicus.eu/largest-ozone-hole-recent-years-closes-abruptly"
+    },
+    {
+     "n": "NASA Earth Observatory — máximo de 2026",
+     "u": "https://science.nasa.gov/earth/earth-observatory/ozone-hole-reaches-its-2026-maximum/"
+    },
+    {
+     "n": "NASA Ozone Watch",
+     "u": "https://ozonewatch.gsfc.nasa.gov/meteorology/"
+    }
+   ],
+   "liga": {},
+   "verificado": "2026-12-27"
+  },
+  {
+   "id": "gelo-artico",
+   "sigla": "GELO N",
+   "nome": "Gelo marinho do Ártico",
+   "tipo": "Indicador climático",
+   "lat": 84,
+   "lng": -30,
+   "local": "Oceano Ártico",
+   "prio": 2,
+   "resumo": "Novembro de 2026 teve média de 8,93 milhões de km², a 3ª menor para o mês em 48 anos de satélite, 1,77 milhão abaixo da média de 1981–2010 (NSIDC).",
+   "papel": "Os mares de Barents e de Bering bateram recorde de baixa para novembro. O mínimo do ano, 4,60 milhões de km² em 12 de setembro, empatou como 10º menor. O Copernicus, com outra base de comparação (1991–2020), calcula novembro cerca de 10% abaixo da média.",
+   "eventos": [
+    {
+     "data": "2026-03-15",
+     "texto": "Máximo de inverno: 14,29 milhões de km², empatado como o menor da era de satélites."
+    },
+    {
+     "data": "2026-09-12",
+     "texto": "Mínimo anual: 4,60 milhões de km².",
+     "u": "https://nsidc.org/sea-ice-today/analyses/arctic-sea-ice-minimum-ties-tenth-lowest-0"
+    },
+    {
+     "data": "2026-11-30",
+     "texto": "Novembro fecha com a 3ª menor média para o mês.",
+     "u": "https://nsidc.org/sea-ice-today/analyses/november-drags-its-feet"
+    }
+   ],
+   "fontes": [
+    {
+     "n": "NSIDC — análise de novembro (8 dez 2026)",
+     "u": "https://nsidc.org/sea-ice-today/analyses/november-drags-its-feet"
+    },
+    {
+     "n": "NSIDC — mínimo de 2026",
+     "u": "https://nsidc.org/sea-ice-today/analyses/arctic-sea-ice-minimum-ties-tenth-lowest-0"
+    },
+    {
+     "n": "Copernicus — boletim de novembro de 2026",
+     "u": "https://climate.copernicus.eu/copernicus-november-2026-first-month-record-exceed-2degc-above-pre-industrial-levels"
+    },
+    {
+     "n": "NASA — mínimo do Ártico em 2026",
+     "u": "https://science.nasa.gov/science-research/earth-science/climate-science/sea-ice/arctic-sea-ice-2026-min/"
+    }
+   ],
+   "liga": {
+    "cat": [
+     "Gelo marinho / iceberg"
+    ],
+    "box": [
+     50,
+     90,
+     -180,
+     180
+    ]
+   },
+   "verificado": "2026-12-27"
+  },
+  {
+   "id": "gelo-antartico",
+   "sigla": "GELO S",
+   "nome": "Gelo marinho da Antártida",
+   "tipo": "Indicador climático",
+   "lat": -66,
+   "lng": -40,
+   "local": "Oceano Austral",
+   "prio": 2,
+   "resumo": "Novembro de 2026 teve média de 14,56 milhões de km², a 4ª menor para o mês, atrás de 2016, 2024 e 2023, e 1,34 milhão abaixo da média de 1981–2010 (NSIDC).",
+   "papel": "O pico de inverno, 17,59 milhões de km² em 14 de setembro, foi o 3º menor já registrado (dado provisório). O NSIDC aponta o El Niño forte como provável motor do padrão atual.",
+   "eventos": [
+    {
+     "data": "2026-09-14",
+     "texto": "Máximo anual: 17,59 milhões de km² (3º menor, provisório).",
+     "u": "https://nsidc.org/sea-ice-today/analyses/arctic-sea-ice-minimum-ties-tenth-lowest-0"
+    },
+    {
+     "data": "2026-11-30",
+     "texto": "Novembro fecha com a 4ª menor média para o mês.",
+     "u": "https://nsidc.org/sea-ice-today/analyses/november-drags-its-feet"
+    }
+   ],
+   "fontes": [
+    {
+     "n": "NSIDC — análise de novembro (8 dez 2026)",
+     "u": "https://nsidc.org/sea-ice-today/analyses/november-drags-its-feet"
+    },
+    {
+     "n": "NSIDC — máximo antártico de 2026",
+     "u": "https://nsidc.org/sea-ice-today/analyses/arctic-sea-ice-minimum-ties-tenth-lowest-0"
+    },
+    {
+     "n": "Carbon Brief — 3º menor pico de inverno",
+     "u": "https://www.carbonbrief.org/concerning-low-sea-ice-persists-as-antarctic-hits-third-lowest-winter-peak"
+    }
+   ],
+   "liga": {
+    "cat": [
+     "Gelo marinho / iceberg"
+    ],
+    "box": [
+     -90,
+     -50,
+     -180,
+     180
+    ]
+   },
+   "verificado": "2026-12-27"
+  }
+ ],
+ "org": [
+  {
+   "id": "omm",
+   "sigla": "OMM",
+   "nome": "Organização Meteorológica Mundial",
+   "tipo": "Organização internacional",
+   "lat": 46.2228,
+   "lng": 6.1376,
+   "local": "Genebra, Suíça",
+   "prio": 1,
+   "resumo": "Agência da ONU para tempo, clima e água. Atualização de 2026: média global de jan–set 1,47 °C acima do nível pré-industrial; 2026 ficará entre os quatro anos mais quentes.",
+   "papel": "Coordena os serviços meteorológicos nacionais e os centros regionais de ciclones; o relatório final do Estado do Clima 2026 sai em março de 2027.",
+   "eventos": [
+    {
+     "data": "2026-11-09",
+     "texto": "Estado do Clima 2026 apresentado na COP31, em Antália: nível do mar e calor oceânico em recorde."
+    }
+   ],
+   "fontes": [
+    {
+     "n": "OMM — State of the Climate Update COP31",
+     "u": "https://wmo.int/resources/publication-series/state-of-climate-update-cop/state-of-climate-update-cop31"
+    }
+   ],
+   "liga": {
+    "sev": 4
+   },
+   "verificado": "2026-12-27"
+  },
+  {
+   "id": "inmet",
+   "sigla": "INMET",
+   "nome": "Instituto Nacional de Meteorologia",
+   "tipo": "Serviço meteorológico",
+   "lat": -15.789,
+   "lng": -47.925,
+   "local": "Brasília, Brasil",
+   "prio": 1,
+   "resumo": "Serviço meteorológico oficial do Brasil; emite os avisos de tempo severo (Alert-AS) por município.",
+   "papel": "Avisos amarelo (perigo potencial), laranja (perigo) e vermelho (grande perigo); coordena o Painel El Niño com outros órgãos federais.",
+   "fontes": [
+    {
+     "n": "INMET — Alert-AS",
+     "u": "https://alertas2.inmet.gov.br/"
+    }
+   ],
+   "liga": {
+    "fonte": [
+     "INMET"
+    ]
+   }
+  },
+  {
+   "id": "cemaden",
+   "sigla": "CEMADEN",
+   "nome": "Centro Nacional de Monitoramento e Alertas de Desastres Naturais",
+   "tipo": "Defesa civil",
+   "lat": -23.157,
+   "lng": -45.791,
+   "local": "São José dos Campos, Brasil",
+   "prio": 2,
+   "resumo": "Monitora riscos de deslizamentos, enxurradas e secas em mais de mil municípios brasileiros e alerta a Defesa Civil.",
+   "papel": "Integra o Painel El Niño e publica notas técnicas sobre impactos de secas e chuvas extremas.",
+   "fontes": [
+    {
+     "n": "Cemaden",
+     "u": "https://www.gov.br/cemaden/pt-br"
+    }
+   ],
+   "liga": {
+    "a2": [
+     "BR"
+    ],
+    "sevmin": 2
+   }
+  },
+  {
+   "id": "cptec",
+   "sigla": "CPTEC",
+   "nome": "Centro de Previsão de Tempo e Estudos Climáticos (INPE)",
+   "tipo": "Serviço meteorológico",
+   "lat": -22.68,
+   "lng": -45.0,
+   "local": "Cachoeira Paulista, Brasil",
+   "prio": 3,
+   "resumo": "Centro de modelagem numérica e previsão climática do INPE.",
+   "papel": "Produz previsões sazonais e monitoramento de queimadas por satélite para a América do Sul.",
+   "fontes": [
+    {
+     "n": "CPTEC/INPE",
+     "u": "https://www.cptec.inpe.br/"
+    }
+   ],
+   "liga": {
+    "a2": [
+     "BR"
+    ],
+    "cat": [
+     "Incêndio florestal",
+     "Seca"
+    ]
+   }
+  },
+  {
+   "id": "nws",
+   "sigla": "NWS",
+   "nome": "Serviço Nacional de Meteorologia dos EUA (NOAA)",
+   "tipo": "Serviço meteorológico",
+   "lat": 38.992,
+   "lng": -77.031,
+   "local": "Silver Spring, EUA",
+   "prio": 1,
+   "resumo": "Emite avisos e vigilâncias de tempo severo para os 50 estados e territórios norte-americanos.",
+   "papel": "Alertas “Warning” indicam perigo em curso; “Watch”, condições favoráveis; “Advisory”, transtornos menores.",
+   "fontes": [
+    {
+     "n": "weather.gov — alertas",
+     "u": "https://alerts.weather.gov/"
+    }
+   ],
+   "liga": {
+    "fonte": [
+     "NWS"
+    ]
+   }
+  },
+  {
+   "id": "nhc",
+   "sigla": "NHC",
+   "nome": "Centro Nacional de Furacões",
+   "tipo": "Centro de ciclones",
+   "lat": 25.754,
+   "lng": -80.384,
+   "local": "Miami, EUA",
+   "prio": 2,
+   "resumo": "Centro meteorológico regional da OMM para ciclones no Atlântico Norte e no Pacífico Nordeste.",
+   "papel": "Nomeia e acompanha ciclones, emite trajetórias e cones de previsão.",
+   "fontes": [
+    {
+     "n": "NHC",
+     "u": "https://www.nhc.noaa.gov/"
+    }
+   ],
+   "liga": {
+    "cat": [
+     "Ciclone tropical",
+     "Tempestade severa"
+    ],
+    "box": [
+     0,
+     60,
+     -180,
+     -10
+    ]
+   }
+  },
+  {
+   "id": "jtwc",
+   "sigla": "JTWC",
+   "nome": "Centro Conjunto de Alerta de Tufões",
+   "tipo": "Centro de ciclones",
+   "lat": 21.35,
+   "lng": -157.95,
+   "local": "Pearl Harbor, Havaí",
+   "prio": 3,
+   "resumo": "Acompanha ciclones no Pacífico Oeste, Índico e Hemisfério Sul.",
+   "papel": "Emite avisos de tufões e ciclones para forças e governos aliados.",
+   "fontes": [
+    {
+     "n": "JTWC",
+     "u": "https://www.metoc.navy.mil/jtwc/jtwc.html"
+    }
+   ],
+   "liga": {
+    "cat": [
+     "Ciclone tropical",
+     "Tempestade severa"
+    ],
+    "box": [
+     -60,
+     60,
+     30,
+     180
+    ]
+   }
+  },
+  {
+   "id": "jma",
+   "sigla": "JMA",
+   "nome": "Agência Meteorológica do Japão",
+   "tipo": "Serviço meteorológico",
+   "lat": 35.69,
+   "lng": 139.75,
+   "local": "Tóquio, Japão",
+   "prio": 2,
+   "resumo": "Centro regional da OMM para tufões no Pacífico Noroeste e autoridade japonesa para terremotos e tsunamis.",
+   "papel": "Nomeia os tufões do Pacífico Oeste e opera o sistema de alerta sísmico antecipado.",
+   "fontes": [
+    {
+     "n": "JMA",
+     "u": "https://www.jma.go.jp/jma/indexe.html"
+    }
+   ],
+   "liga": {
+    "a2": [
+     "JP"
+    ],
+    "cat2": [
+     "Ciclone tropical"
+    ],
+    "box": [
+     0,
+     60,
+     100,
+     180
+    ]
+   }
+  },
+  {
+   "id": "imd",
+   "sigla": "IMD",
+   "nome": "Departamento Meteorológico da Índia",
+   "tipo": "Centro de ciclones",
+   "lat": 28.59,
+   "lng": 77.22,
+   "local": "Nova Délhi, Índia",
+   "prio": 3,
+   "resumo": "Centro regional da OMM para ciclones no norte do Índico (golfo de Bengala e mar Arábico).",
+   "papel": "Previsão de monções, ondas de calor e ciclones no sul da Ásia.",
+   "fontes": [
+    {
+     "n": "IMD",
+     "u": "https://mausam.imd.gov.in/"
+    }
+   ],
+   "liga": {
+    "a2": [
+     "IN",
+     "BD",
+     "LK",
+     "MM",
+     "PK"
+    ],
+    "box2": [
+     0,
+     30,
+     45,
+     100
+    ]
+   }
+  },
+  {
+   "id": "meteo-france-reuniao",
+   "sigla": "RSMC RE",
+   "nome": "Météo-France — Centro de Ciclones de La Réunion",
+   "tipo": "Centro de ciclones",
+   "lat": -20.9,
+   "lng": 55.53,
+   "local": "Saint-Denis, La Réunion",
+   "prio": 3,
+   "resumo": "Centro regional da OMM para ciclones no sudoeste do Índico (Madagascar, Moçambique, Mascarenhas).",
+   "papel": "A temporada de ciclones da região vai de novembro a abril.",
+   "fontes": [
+    {
+     "n": "Météo-France La Réunion",
+     "u": "https://meteofrance.re/fr/cyclone"
+    }
+   ],
+   "liga": {
+    "box": [
+     -40,
+     0,
+     30,
+     90
+    ],
+    "cat": [
+     "Ciclone tropical",
+     "Tempestade severa"
+    ]
+   }
+  },
+  {
+   "id": "bom",
+   "sigla": "BoM",
+   "nome": "Bureau of Meteorology",
+   "tipo": "Serviço meteorológico",
+   "lat": -37.81,
+   "lng": 144.97,
+   "local": "Melbourne, Austrália",
+   "prio": 3,
+   "resumo": "Serviço meteorológico australiano; acompanha incêndios, ciclones e o ENSO.",
+   "papel": "Emite avisos de incêndio e de ciclones para a Austrália e o Pacífico Sul.",
+   "fontes": [
+    {
+     "n": "BoM",
+     "u": "https://www.bom.gov.au/"
+    }
+   ],
+   "liga": {
+    "a2": [
+     "AU"
+    ]
+   }
+  },
+  {
+   "id": "ecmwf",
+   "sigla": "ECMWF",
+   "nome": "Centro Europeu de Previsões Meteorológicas a Médio Prazo / Copernicus",
+   "tipo": "Organização internacional",
+   "lat": 51.42,
+   "lng": -0.95,
+   "local": "Reading, Reino Unido",
+   "prio": 2,
+   "resumo": "Opera o modelo global de referência e o serviço climático Copernicus (C3S). Último boletim: novembro de 2026 foi o primeiro mês acima de 2 °C.",
+   "papel": "Os dados do ECMWF alimentam boa parte das previsões de 9 dias exibidas aqui, via MET Norway.",
+   "fontes": [
+    {
+     "n": "Copernicus C3S — novembro de 2026",
+     "u": "https://climate.copernicus.eu/copernicus-november-2026-first-month-record-exceed-2degc-above-pre-industrial-levels"
+    },
+    {
+     "n": "Copernicus Climate Change Service",
+     "u": "https://climate.copernicus.eu/"
+    }
+   ],
+   "liga": {
+    "sev": 4
+   },
+   "verificado": "2026-12-27"
+  },
+  {
+   "id": "meteoalarm",
+   "sigla": "MeteoAlarm",
+   "nome": "MeteoAlarm (EUMETNET)",
+   "tipo": "Serviço meteorológico",
+   "lat": 50.85,
+   "lng": 4.35,
+   "local": "Bruxelas, Bélgica",
+   "prio": 2,
+   "resumo": "Reúne os avisos oficiais de tempo severo de 38 serviços meteorológicos europeus num só padrão de cores.",
+   "papel": "Amarelo: potencialmente perigoso; laranja: perigoso; vermelho: muito perigoso.",
+   "fontes": [
+    {
+     "n": "MeteoAlarm",
+     "u": "https://meteoalarm.org/"
+    }
+   ],
+   "liga": {
+    "fonte": [
+     "MeteoAlarm"
+    ]
+   }
+  },
+  {
+   "id": "usgs",
+   "sigla": "USGS",
+   "nome": "Serviço Geológico dos EUA — Centro Nacional de Informação Sísmica",
+   "tipo": "Monitoramento sísmico",
+   "lat": 39.75,
+   "lng": -105.22,
+   "local": "Golden, Colorado, EUA",
+   "prio": 1,
+   "resumo": "Detecta e publica terremotos do mundo inteiro em minutos, com estimativas de impacto (PAGER).",
+   "papel": "Fonte dos sismos M4,5+ desta semana e dos significativos do mês.",
+   "fontes": [
+    {
+     "n": "USGS Earthquake Hazards",
+     "u": "https://earthquake.usgs.gov/earthquakes/map/"
+    }
+   ],
+   "liga": {
+    "cat": [
+     "Terremoto"
+    ]
+   }
+  },
+  {
+   "id": "ptwc",
+   "sigla": "PTWC",
+   "nome": "Centro de Alerta de Tsunamis do Pacífico",
+   "tipo": "Monitoramento sísmico",
+   "lat": 21.32,
+   "lng": -158.0,
+   "local": "Ewa Beach, Havaí",
+   "prio": 3,
+   "resumo": "Avalia o potencial de tsunami de grandes terremotos no Pacífico e no Caribe.",
+   "papel": "Emite boletins de ameaça de tsunami para governos da bacia do Pacífico.",
+   "fontes": [
+    {
+     "n": "tsunami.gov",
+     "u": "https://www.tsunami.gov/"
+    }
+   ],
+   "liga": {
+    "cat": [
+     "Terremoto",
+     "Tsunami"
+    ],
+    "magmin": 6.5
+   }
+  },
+  {
+   "id": "ntwc",
+   "sigla": "NTWC",
+   "nome": "Centro Nacional de Alerta de Tsunamis dos EUA",
+   "tipo": "Monitoramento sísmico",
+   "lat": 61.6,
+   "lng": -149.1,
+   "local": "Palmer, Alasca",
+   "prio": 3,
+   "resumo": "Emite alertas, avisos e vigilâncias de tsunami para o Alasca, a costa oeste dos EUA e o Canadá.",
+   "papel": "Fonte, com o PTWC, dos boletins de tsunami exibidos neste globo.",
+   "fontes": [
+    {
+     "n": "tsunami.gov",
+     "u": "https://www.tsunami.gov/"
+    }
+   ],
+   "liga": {
+    "fonte": [
+     "NOAA Tsunami"
+    ]
+   }
+  },
+  {
+   "id": "emsc",
+   "sigla": "EMSC",
+   "nome": "Centro Sismológico Euro-Mediterrâneo",
+   "tipo": "Monitoramento sísmico",
+   "lat": 48.71,
+   "lng": 2.21,
+   "local": "Bruyères-le-Châtel, França",
+   "prio": 3,
+   "resumo": "Reúne dados de mais de 80 redes sismológicas e relatos de quem sentiu o tremor; costuma publicar sismos da Europa e do Mediterrâneo minutos antes de outras agências.",
+   "papel": "Complementa o USGS com sismos M4,5+ ainda não publicados por ele.",
+   "fontes": [
+    {
+     "n": "EMSC",
+     "u": "https://www.emsc-csem.org/"
+    }
+   ],
+   "liga": {
+    "fonte": [
+     "EMSC"
+    ]
+   }
+  },
+  {
+   "id": "firms",
+   "sigla": "FIRMS",
+   "nome": "NASA FIRMS — focos de calor por satélite",
+   "tipo": "Organização internacional",
+   "lat": 38.99,
+   "lng": -76.85,
+   "local": "Goddard, Greenbelt, EUA",
+   "prio": 2,
+   "resumo": "Distribui, em até três horas, os focos de calor detectados pelos sensores VIIRS e MODIS dos satélites NOAA-20, Suomi NPP, Terra e Aqua.",
+   "papel": "Fonte dos focos de calor das últimas 24 horas, contados por Estado neste globo.",
+   "fontes": [
+    {
+     "n": "NASA FIRMS",
+     "u": "https://firms.modaps.eosdis.nasa.gov/"
+    }
+   ],
+   "liga": {
+    "fonte": [
+     "NASA FIRMS"
+    ]
+   }
+  },
+  {
+   "id": "gvp",
+   "sigla": "GVP",
+   "nome": "Programa Global de Vulcanismo (Smithsonian)",
+   "tipo": "Vulcanologia",
+   "lat": 38.891,
+   "lng": -77.026,
+   "local": "Washington, EUA",
+   "prio": 2,
+   "resumo": "Catálogo de referência dos vulcões ativos do Holoceno e do relatório semanal de atividade vulcânica (com o USGS).",
+   "papel": "Consolida boletins dos observatórios vulcânicos nacionais.",
+   "fontes": [
+    {
+     "n": "Smithsonian GVP — relatório semanal",
+     "u": "https://volcano.si.edu/reports_weekly.cfm"
+    }
+   ],
+   "liga": {
+    "cat": [
+     "Vulcão"
+    ]
+   }
+  },
+  {
+   "id": "eonet",
+   "sigla": "EONET",
+   "nome": "NASA — Observatório de Eventos Naturais da Terra",
+   "tipo": "Organização internacional",
+   "lat": 38.99,
+   "lng": -76.85,
+   "local": "Goddard, Greenbelt, EUA",
+   "prio": 3,
+   "resumo": "Agrega incêndios, tempestades, vulcões e icebergs observados por satélite.",
+   "papel": "Fonte de trajetórias de tempestades e de icebergs neste globo.",
+   "fontes": [
+    {
+     "n": "NASA EONET",
+     "u": "https://eonet.gsfc.nasa.gov/"
+    }
+   ],
+   "liga": {
+    "fonte": [
+     "NASA EONET"
+    ]
+   }
+  },
+  {
+   "id": "gdacs",
+   "sigla": "GDACS",
+   "nome": "Sistema Global de Alerta e Coordenação de Desastres",
+   "tipo": "Organização internacional",
+   "lat": 45.81,
+   "lng": 8.61,
+   "local": "JRC, Ispra, Itália",
+   "prio": 2,
+   "resumo": "Parceria ONU–Comissão Europeia que classifica desastres em verde, laranja e vermelho segundo o impacto humanitário esperado.",
+   "papel": "Fonte dos ciclones, inundações, secas e incêndios monitorados.",
+   "fontes": [
+    {
+     "n": "GDACS",
+     "u": "https://www.gdacs.org/"
+    }
+   ],
+   "liga": {
+    "fonte": [
+     "GDACS"
+    ]
+   }
+  },
+  {
+   "id": "swpc",
+   "sigla": "SWPC",
+   "nome": "Centro de Previsão do Clima Espacial (NOAA)",
+   "tipo": "Clima espacial",
+   "lat": 39.99,
+   "lng": -105.26,
+   "local": "Boulder, EUA",
+   "prio": 2,
+   "resumo": "Monitora o Sol, o vento solar e as tempestades geomagnéticas que produzem auroras e afetam satélites, GPS e redes elétricas.",
+   "papel": "Fonte do índice Kp, das escalas R/S/G e da previsão de auroras exibida no globo.",
+   "fontes": [
+    {
+     "n": "NOAA SWPC",
+     "u": "https://www.swpc.noaa.gov/"
+    }
+   ],
+   "liga": {}
+  },
+  {
+   "id": "portwatch",
+   "sigla": "PortWatch",
+   "nome": "IMF PortWatch — tráfego marítimo por satélite (AIS)",
+   "tipo": "Navegação",
+   "lat": 38.899,
+   "lng": -77.044,
+   "local": "FMI, Washington, EUA",
+   "prio": 2,
+   "resumo": "Conta diariamente os navios que cruzam os principais estreitos e canais do mundo a partir de sinais AIS captados por satélite.",
+   "papel": "Fonte do fluxo de navios (petroleiros, porta-contêineres, graneleiros) nas passagens marítimas exibidas no globo.",
+   "fontes": [
+    {
+     "n": "IMF PortWatch",
+     "u": "https://portwatch.imf.org/"
+    }
+   ],
+   "liga": {}
+  },
+  {
+   "id": "glofas",
+   "sigla": "GloFAS",
+   "nome": "Sistema Global de Alerta de Cheias (Copernicus)",
+   "tipo": "Hidrologia",
+   "lat": 45.81,
+   "lng": 8.63,
+   "local": "JRC/ECMWF, Ispra, Itália",
+   "prio": 2,
+   "resumo": "Modelo hidrológico global que estima a vazão diária dos rios e prevê cheias até 30 dias à frente.",
+   "papel": "Fonte das vazões dos 48 grandes rios monitorados (via Open-Meteo Flood API).",
+   "fontes": [
+    {
+     "n": "GloFAS",
+     "u": "https://global-flood.emergency.copernicus.eu/"
+    }
+   ],
+   "liga": {}
+  },
+  {
+   "id": "cmems",
+   "sigla": "CMEMS",
+   "nome": "Copernicus Marine — correntes, ondas e temperatura do mar",
+   "tipo": "Oceanografia",
+   "lat": 43.6,
+   "lng": 1.44,
+   "local": "Mercator Ocean, Toulouse, França",
+   "prio": 2,
+   "resumo": "Análises e previsões oceânicas globais: correntes de superfície, temperatura da superfície do mar e ondas.",
+   "papel": "Fonte das correntes oceânicas e da temperatura do mar (via Open-Meteo Marine).",
+   "fontes": [
+    {
+     "n": "Copernicus Marine Service",
+     "u": "https://marine.copernicus.eu/"
+    }
+   ],
+   "liga": {}
+  },
+  {
+   "id": "cneos",
+   "sigla": "CNEOS",
+   "nome": "NASA/JPL — Centro de Estudos de Objetos Próximos da Terra",
+   "tipo": "Astronomia",
+   "lat": 34.2,
+   "lng": -118.17,
+   "local": "Pasadena, EUA",
+   "prio": 2,
+   "resumo": "Calcula órbitas e aproximações de asteroides e cometas e registra bólidos (meteoros muito brilhantes) detectados por sensores do governo dos EUA.",
+   "papel": "Fonte das aproximações de asteroides dos próximos 60 dias e dos bólidos do último ano.",
+   "fontes": [
+    {
+     "n": "CNEOS — aproximações",
+     "u": "https://cneos.jpl.nasa.gov/ca/"
+    },
+    {
+     "n": "CNEOS — bólidos",
+     "u": "https://cneos.jpl.nasa.gov/fireballs/"
+    }
+   ],
+   "liga": {}
+  },
+  {
+   "id": "smn-ar",
+   "sigla": "SMN",
+   "nome": "Servicio Meteorológico Nacional (Argentina)",
+   "tipo": "Serviço meteorológico",
+   "lat": -34.58,
+   "lng": -58.48,
+   "local": "Buenos Aires, Argentina",
+   "prio": 3,
+   "resumo": "Serviço meteorológico argentino; emite alertas por província.",
+   "papel": "Avisos de tempestades, ondas de calor e Zonda.",
+   "fontes": [
+    {
+     "n": "SMN Argentina — alertas",
+     "u": "https://www.smn.gob.ar/alertas"
+    }
+   ],
+   "liga": {
+    "a2": [
+     "AR"
+    ]
+   }
+  }
+ ]
+}
