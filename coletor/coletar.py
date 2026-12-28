@@ -15,18 +15,33 @@ saída deve ter os JSON publicados: se uma fonte falha, o último valor bom é m
 
 Fontes: MET Norway (previsão), Open-Meteo (ar, mar, rios), INMET, NWS/NOAA, MeteoAlarm,
 GDACS, NASA EONET, USGS, EMSC, NOAA NHC, tsunami.gov, Smithsonian GVP, NASA FIRMS, NOAA SWPC,
-Climate Reanalyzer, NOAA GML, NSIDC, NOAA CPC. Uso: python3 coletar.py [pasta_saida]
+Climate Reanalyzer, NOAA GML, NSIDC, NOAA CPC. Uso: python3 coletar.py [pasta_saida] [--limite MIN] [--sistemas] [--estatico]
+  --limite MIN  tempo máximo da coleta (padrão: 10 minutos); o que não couber mantém o último valor bom
+  --sistemas    só refaz sistemas.json a partir de conteudo/sistemas.json, sem coletar nada
 """
 import json, math, os, re, sys, time, unicodedata, gzip, io
 import urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
 
-OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = 'GloboDoClima/1.0 (painel educativo; claude.ai artifact)'
 NOW = datetime.now(timezone.utc)
 ISO = NOW.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 STATUS = {}
+LIMITE = float(sys.argv[sys.argv.index('--limite') + 1]) * 60 if '--limite' in sys.argv else 600
+INICIO = time.monotonic()
+_FASE = [LIMITE]
+
+def prazo(fracao):
+    """Até que fração do tempo total a fase atual pode ir."""
+    _FASE[0] = LIMITE * fracao
+
+def resta():
+    return INICIO + _FASE[0] - time.monotonic()
+
+def pausa(seg):
+    time.sleep(max(0, min(seg, resta())))
 
 def log(*a):
     print(time.strftime('%H:%M:%S'), *a, flush=True)
@@ -34,16 +49,26 @@ def log(*a):
 def get(url, tries=3, timeout=60, ua=UA, raw=False):
     last = None
     for i in range(tries):
+        if resta() <= 0:
+            raise TimeoutError('tempo da coleta esgotado')
         try:
             req = urllib.request.Request(url, headers={'User-Agent': ua, 'Accept-Encoding': 'gzip', 'Accept': 'application/json,*/*'})
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                b = r.read()
+            with urllib.request.urlopen(req, timeout=max(1, min(timeout, resta()))) as r:
+                partes = []
+                while True:
+                    parte = r.read(1 << 16)
+                    if not parte:
+                        break
+                    partes.append(parte)
+                    if resta() <= 0:
+                        raise TimeoutError('tempo da coleta esgotado')
+                b = b''.join(partes)
                 if r.headers.get('Content-Encoding') == 'gzip':
                     b = gzip.decompress(b)
                 return b if raw else json.loads(b.decode('utf-8'))
         except Exception as e:
             last = e
-            time.sleep(1.5 * (i + 1))
+            pausa(1.5 * (i + 1))
     raise last
 
 PT = {}
@@ -811,7 +836,7 @@ def collect_marine(pts):
                     tide[i + j] = [None if x is None else round(x * 100) for x in sl[:72]]
         except Exception:
             fails += 1
-        time.sleep(0.8)
+        pausa(0.8)
     STATUS['Open-Meteo Marine'] = {'ok': sum(1 for r in res if r), 'mares': sum(1 for r in tide if r), 'lotes_falhos': fails}
     return {'atualizado': ISO, 'pts': [[la, ln] for la, ln in pts], 'v': res, 'mare_t0': (t0 + ':00Z') if t0 else None, 'mare': tide,
             'campos': ['corrente_kmh', 'corrente_para_graus', 'onda_m', 'onda_de_graus', 'periodo_s', 'tsm_c', 'swell_m']}
@@ -850,7 +875,7 @@ def collect_rivers():
                             'qmin': [None if x is None else round(x) for x in (d.get('river_discharge_min') or [])], 'hoje': 60})
         except Exception:
             fails += 1
-        time.sleep(0.8)
+        pausa(0.8)
     STATUS['GloFAS (rios)'] = {'ok': len(out), 'lotes_falhos': fails}
     return {'atualizado': ISO, 'fonte': 'GloFAS v4 via Open-Meteo Flood API', 'estacoes': out}
 
@@ -858,8 +883,10 @@ def collect_shipping():
     base = 'https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services'
     def pega(url):
         # o ArcGIS responde 200 com {"error": {"code": 429}} quando a cota acaba: espera e tenta de novo
+        erro = 'tempo da coleta esgotado'
         for espera in (0, 20, 45, 90):
-            time.sleep(espera)
+            if espera and resta() < espera + 20: break
+            pausa(espera)
             try:
                 j = get(url, tries=1, timeout=60)
                 if j.get('features') is not None: return j
@@ -1000,7 +1027,7 @@ def collect_air_slow(order):
                 for ci in grid[k]: out[ci] = v
         except Exception:
             fails += 1
-        time.sleep(0.8)
+        pausa(0.8)
     STATUS['Open-Meteo (ar)'] = {'pontos': len(keys), 'lotes_falhos': fails}
     return {'atualizado': ISO, 't0': NOW.strftime('%Y-%m-%dT00:00Z'), 'campos': ['us_aqi', 'eu_aqi', 'pm2_5', 'pm10', 'o3', 'no2', 'poeira', 'uv', 'serie_aqi_3h'], 'q': {str(k): v for k, v in out.items()}}
 
@@ -1321,16 +1348,49 @@ def space_extra(sp):
     return sp
 
 # ---------------------------------------------------------------- principal
+FONTE_EV = {'NWS (EUA)': 'NWS'}   # nome no STATUS -> campo `fonte` dos eventos, quando são diferentes
+
+def eventos_mantidos(falhas):
+    """Fonte que falhou inteira: continuam no ar os eventos dela que ainda valem (até 3 dias, ou até o fim do alerta)."""
+    velhos = antes('eventos.json') or []
+    quando = ((antes('meta.json') or {}).get('atualizadoEm') or '')
+    tem = {v['id'] for v in EVS}
+    for nome in falhas:
+        n = 0
+        for v in velhos:
+            if v.get('fonte') != FONTE_EV.get(nome, nome) or v['id'] in tem:
+                continue
+            fim = pdt(v.get('fim'))
+            if (fim and fim < NOW) or (not fim and NOW - (pdt(v.get('mantido_desde') or quando) or NOW) > timedelta(days=3)):
+                continue
+            v.setdefault('mantido_desde', quando); EVS.append(v); n += 1
+        if n:
+            manter(nome, {'atualizado': quando}, f'{n} eventos mantidos')
+
+def so_sistemas():
+    """Refaz sistemas.json com os textos revisados, usando os eventos da coleta que já está na pasta."""
+    EVS[:] = antes('eventos.json') or []
+    sp = antes('espaco.json') or {}
+    novo = link_systems(sp)
+    iso = (antes('meta.json') or {}).get('atualizadoEm') or ISO
+    for r in novo:
+        r['atualizado'] = iso
+    dump('sistemas.json', novo)
+
 def main():
+    if '--sistemas' in sys.argv:
+        so_sistemas(); return
     t0 = time.time()
     os.makedirs(OUT, exist_ok=True)
+    prazo(.45)   # eventos e alertas
     states, geoms, tree = load_states()
     est = [{k: s[k] for k in ('id', 'n', 'a2', 'pais', 'tipo', 'lat', 'lng', 'tz')} for s in states]
     # GDACS primeiro (usado para cruzar com USGS)
     try:
         gd = get('https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP', timeout=90)['features']
     except Exception as e:
-        gd = []; STATUS['GDACS'] = {'erro': str(e)[:80]}
+        gd = None
+    sem_gdacs, gd = gd is None, gd or []
     for name, fn, args in (('USGS', quakes, (states, geoms, tree, gd)), ('GDACS', gdacs, (states, geoms, tree, gd)), ('NASA EONET', eonet, (states, geoms, tree)),
                            ('INMET', inmet, (states,)), ('NWS (EUA)', nws, (states,)), ('MeteoAlarm', meteoalarm, (states,)),
                            ('NOAA NHC', nhc, (states, geoms, tree)), ('Smithsonian GVP', volcanoes, (states, geoms, tree)), ('EMSC', emsc, (states, geoms, tree)),
@@ -1344,13 +1404,18 @@ def main():
         focos = collect_fires(states, geoms, tree)
     except Exception as e:
         import traceback; traceback.print_exc(); focos = None; STATUS['NASA FIRMS'] = {'erro': repr(e)[:100]}
+    if sem_gdacs: STATUS['GDACS'] = {'erro': 'sem resposta'}
+    if not (STATUS.get('MeteoAlarm') or {}).get('feeds'): STATUS['MeteoAlarm'] = {'erro': 'sem resposta'}
+    eventos_mantidos([k for k, v in list(STATUS.items()) if v.get('erro')])
     sp = space_extra(space())
     sistemas = link_systems(sp)
     log(len(EVS), 'eventos')
     # previsão nos Estados
+    prazo(.85)
     order, cell_of, wx = collect_weather(states)
     for i, s in enumerate(est):
         s['c'] = cell_of[i]
+    prazo(1)
     agora, prev, T0 = [], [], None
     for c, w in zip(order, wx):
         if not w:
