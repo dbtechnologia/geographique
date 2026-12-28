@@ -9,8 +9,8 @@
    "lng": -125,
    "local": "Pacífico Equatorial (região Niño 3.4)",
    "prio": 1,
-   "resumo": "El Niño perto do auge: em novembro, o índice mensal Niño-3.4 ficou em +2,3 °C e o leste do Pacífico seguiu esquentando, com +5,0 °C na região Niño-1+2 (NOAA/CPC, 10 dez 2026).",
-   "papel": "A NOAA prevê o pico em um ou dois meses e dá mais de 81% de chance de El Niño forte a muito forte até jan–mar 2027, com enfraquecimento no outono do Hemisfério Sul. A chance de um evento de intensidade histórica (índice relativo RONI de +2,5 °C ou mais) caiu para 1 em 4 em nov–jan. No Brasil, o Painel El Niño indica, para dez–fev, chuva abaixo da média no Norte e no Nordeste e entre a normal e acima da média no Sul e no Sudeste.",
+   "resumo": "El Niño muito forte e perto do auge: na atualização de 21 de dezembro da NOAA/CPC, o índice semanal estava em +2,6 °C na região Niño-3.4 e em +5,3 °C na Niño-1+2, junto à América do Sul. A OMM prevê o pico em janeiro.",
+   "papel": "Os números variam com a medida: a NOAA desconta o aquecimento médio dos trópicos (+2,3 °C na Niño-3.4 em novembro), e a OMM compara com a média de 1991–2020 (+3,2 °C). A OMM prevê +3,7 °C em janeiro e +2,8 °C em março. A NOAA dá mais de 81% de chance de El Niño forte a muito forte até jan–mar 2027 e 1 em 4 de um evento de intensidade histórica (índice relativo RONI de +2,5 °C ou mais) em nov–jan. No Brasil, o Painel El Niño indica, para dez–fev, chuva abaixo da média no Norte e no Nordeste e entre a normal e acima da média no Sul e em parte do Sudeste.",
    "eventos": [
     {
      "data": "2026-06-11",
@@ -31,6 +31,11 @@
      "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml"
     },
     {
+     "data": "2026-12-22",
+     "texto": "OMM: pico previsto para janeiro, com +3,7 °C na Niño-3.4; efeitos devem persistir em 2027.",
+     "u": "https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027"
+    },
+    {
      "data": "2027-01-14",
      "texto": "Próxima discussão mensal do CPC.",
      "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml"
@@ -40,6 +45,14 @@
     {
      "n": "NOAA CPC — discussão ENSO (10 dez 2026)",
      "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml"
+    },
+    {
+     "n": "NOAA CPC — atualização semanal (21 dez 2026, PDF)",
+     "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/lanina/enso_evolution-status-fcsts-web.pdf"
+    },
+    {
+     "n": "OMM — El Niño perto do pico (22 dez 2026)",
+     "u": "https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027"
     },
     {
      "n": "NOAA CPC — índice relativo RONI",
@@ -71,7 +84,7 @@
      "PG"
     ]
    },
-   "verificado": "2026-12-27"
+   "verificado": "2026-12-28"
   },
   {
    "id": "seca-norte-nordeste",
@@ -82,8 +95,8 @@
    "lng": -45,
    "local": "Norte e Nordeste do Brasil",
    "prio": 1,
-   "resumo": "No Norte, a área com seca grave saltou de 8% para 29% entre setembro e outubro de 2026; no Nordeste, a seca extrema chegou a 4% do território (Painel El Niño nº 6).",
-   "papel": "No fim de novembro, os reservatórios do Nordeste tinham 43,1% da capacidade e 102 dos 389 açudes monitorados estavam abaixo de 20%. A ANA declarou escassez hídrica nos rios Tacutu e Maú (Roraima) até abril de 2027. A previsão para dez–fev é de chuva abaixo da média nas duas regiões. O mapa de novembro do Monitor de Secas, segundo a imprensa, já mostra seca extrema em 8% do Norte e em 26% do Acre.",
+   "resumo": "Em novembro, o Norte teve a seca mais severa do país, com seca extrema em 8% da região, e o Nordeste teve a maior área com seca, 97%. No Brasil, a área com seca passou de 66% para 67% (Monitor de Secas/ANA, 18 dez 2026).",
+   "papel": "A seca extrema cobre 26% do Acre, 25% de Pernambuco, 10% do Pará e 8% do Amazonas e do Piauí. No fim de novembro, os reservatórios do Nordeste tinham 43,1% da capacidade e 102 dos 389 açudes monitorados estavam abaixo de 20%. A ANA declarou escassez hídrica nos rios Purus (com o Acre e o Iaco) e Juruá até 28 de fevereiro de 2027, além do Tacutu e do Maú (Roraima) até abril. A previsão para dez–fev é de chuva abaixo da média nas duas regiões.",
    "eventos": [
     {
      "data": "2026-09-30",
@@ -105,12 +118,25 @@
      "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/ana-aponta-seca-grave-em-29-da-regiao-norte-e-reservatorios-do-sin-com-56-do-volume-util-na-6a-edicao-do-painel-el-nino-1"
     },
     {
-     "data": "2026-12-19",
-     "texto": "Mapa de novembro: seca em 100% do Acre pelo quinto mês seguido.",
-     "u": "https://agazetadoacre.com/2026/12/noticias/geral/acre-tem-a-seca-mais-severa-do-brasil-e-registra-situacao-mais-critica-dos-ultimos-dois-anos/"
+     "data": "2026-12-02",
+     "texto": "ANA declara escassez hídrica nos rios Purus e Juruá até 28 de fevereiro de 2027.",
+     "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/diretoria-colegiada-da-ana-aprova-agenda-regulatoria-202720132028-e-norma-de-saneamento"
+    },
+    {
+     "data": "2026-12-18",
+     "texto": "Mapa de novembro: seca extrema em 8% do Norte e em 26% do Acre, a mais severa do país.",
+     "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/seca-se-intensifica-no-nordeste-e-norte-fenomeno-se-abranda-no-sudeste-e-permanece-estavel-no-centro-oeste-e-sul-segundo-monitor-de-secas"
     }
    ],
    "fontes": [
+    {
+     "n": "ANA — Monitor de Secas, mapa de novembro (18 dez 2026)",
+     "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/seca-se-intensifica-no-nordeste-e-norte-fenomeno-se-abranda-no-sudeste-e-permanece-estavel-no-centro-oeste-e-sul-segundo-monitor-de-secas"
+    },
+    {
+     "n": "ANA — escassez hídrica no Purus e no Juruá (15 dez 2026)",
+     "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/diretoria-colegiada-da-ana-aprova-agenda-regulatoria-202720132028-e-norma-de-saneamento"
+    },
     {
      "n": "ANA — 6ª edição do Painel El Niño (1 dez 2026)",
      "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/ana-aponta-seca-grave-em-29-da-regiao-norte-e-reservatorios-do-sin-com-56-do-volume-util-na-6a-edicao-do-painel-el-nino-1"
@@ -122,10 +148,6 @@
     {
      "n": "Monitor de Secas (ANA)",
      "u": "https://monitordesecas.ana.gov.br"
-    },
-    {
-     "n": "A Gazeta do Acre — mapa de novembro (19 dez 2026)",
-     "u": "https://agazetadoacre.com/2026/12/noticias/geral/acre-tem-a-seca-mais-severa-do-brasil-e-registra-situacao-mais-critica-dos-ultimos-dois-anos/"
     }
    ],
    "liga": {
@@ -138,7 +160,7 @@
      "Incêndio"
     ]
    },
-   "verificado": "2026-12-27"
+   "verificado": "2026-12-28"
   },
   {
    "id": "aquecimento-global",
@@ -167,6 +189,11 @@
      "data": "2026-12-09",
      "texto": "Copernicus divulga o balanço de novembro.",
      "u": "https://climate.copernicus.eu/copernicus-november-2026-first-month-record-exceed-2degc-above-pre-industrial-levels"
+    },
+    {
+     "data": "2027-01-14",
+     "texto": "Copernicus e OMM divulgam o balanço da temperatura de 2026.",
+     "u": "https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027"
     }
    ],
    "fontes": [
@@ -183,7 +210,7 @@
      "u": "https://wmo.int/resources/publication-series/state-of-climate-update-cop/state-of-climate-update-cop31"
     }
    ],
-   "verificado": "2026-12-27"
+   "verificado": "2026-12-28"
   },
   {
    "id": "furacoes-atlantico-2026",
@@ -243,7 +270,7 @@
      -10
     ]
    },
-   "verificado": "2026-12-27"
+   "verificado": "2026-12-28"
   },
   {
    "id": "ozonio-antartico",
@@ -255,7 +282,7 @@
    "local": "Estratosfera sobre a Antártida",
    "prio": 2,
    "resumo": "O buraco de 2026 fechou em 5 de dezembro, depois de um ano de tamanho incomum: média de 25 milhões de km² entre 7 de setembro e 13 de outubro (NASA/NOAA).",
-   "papel": "A posição no ranking depende da medida: é o 7º maior em 48 anos pela média de área da NASA e o 3º maior pelo pico diário do Copernicus (27,44 milhões de km²). A causa foi um vórtice polar forte e persistente, não um recuo do Protocolo de Montreal: a OMM mantém a previsão de volta ao nível de 1980 na Antártida na década de 2060.",
+   "papel": "A posição no ranking depende da medida: é o 7º maior em 48 anos pela média de área da NASA e o 3º maior pelo pico diário do Copernicus (27,44 milhões de km²). A causa foi um vórtice polar forte e persistente, não um recuo do Protocolo de Montreal: a OMM mantém a previsão de volta ao nível de 1980 na Antártida na década de 2060; a NASA fala na de 2070.",
    "eventos": [
     {
      "data": "2026-09-18",
@@ -292,7 +319,7 @@
     }
    ],
    "liga": {},
-   "verificado": "2026-12-27"
+   "verificado": "2026-12-28"
   },
   {
    "id": "gelo-artico",
@@ -350,7 +377,7 @@
      180
     ]
    },
-   "verificado": "2026-12-27"
+   "verificado": "2026-12-28"
   },
   {
    "id": "gelo-antartico",
@@ -400,7 +427,7 @@
      180
     ]
    },
-   "verificado": "2026-12-27"
+   "verificado": "2026-12-28"
   }
  ],
  "org": [
@@ -419,18 +446,27 @@
     {
      "data": "2026-11-09",
      "texto": "Estado do Clima 2026 apresentado na COP31, em Antália: nível do mar e calor oceânico em recorde."
+    },
+    {
+     "data": "2026-12-22",
+     "texto": "OMM prevê o pico do El Niño em janeiro e efeitos ao longo de 2027.",
+     "u": "https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027"
     }
    ],
    "fontes": [
     {
      "n": "OMM — State of the Climate Update COP31",
      "u": "https://wmo.int/resources/publication-series/state-of-climate-update-cop/state-of-climate-update-cop31"
+    },
+    {
+     "n": "OMM — El Niño perto do pico (22 dez 2026)",
+     "u": "https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027"
     }
    ],
    "liga": {
     "sev": 4
    },
-   "verificado": "2026-12-27"
+   "verificado": "2026-12-28"
   },
   {
    "id": "inmet",
@@ -731,7 +767,7 @@
    "liga": {
     "sev": 4
    },
-   "verificado": "2026-12-27"
+   "verificado": "2026-12-28"
   },
   {
    "id": "meteoalarm",
