@@ -22,14 +22,18 @@ Uma tarefa agendada roda todo dia às 02:00 de Brasília (05:00 UTC) e republica
 
 ## Passo a passo técnico
 
+As buscas (coleta e leitura de referências, juntas) não passam de 15 minutos.
+
 1. Baixar os arquivos no ar (menos `img/`) para `W`, uma pasta dentro do diretório de trabalho da sessão, tirando o `.txt` dos programas.
 2. `pip install --break-system-packages -q shapely timezonefinder`, esperando terminar.
-3. `python3 -I W/coletor/referencias.py W`; abrir as referências e atualizar os arquivos de `conteudo/`.
-4. `python3 -I W/coletor/coletar.py W`, em segundo plano, com limite de 25 minutos (costuma levar de 5 a 10).
-   Fazer isso depois do passo 3: `sistemas.json` é gerado a partir de `conteudo/sistemas.json`.
-5. `python3 -I W/coletor/verificar.py W --build`. Se terminar com erro, não publicar.
-6. Publicar em modo `patch` os arquivos de `meta.json` → `publicar`, mais os de `conteudo/` que mudaram.
-7. Salvar o build no GitHub.
+3. Marcar a hora e iniciar `python3 -I W/coletor/coletar.py W --limite 10` em segundo plano (costuma levar 6 minutos).
+4. Enquanto ela roda, `python3 -I W/coletor/referencias.py W`; abrir as referências na ordem e atualizar `conteudo/`. Parar aos 15 minutos.
+5. Com a coleta terminada, `python3 -I W/coletor/coletar.py W --sistemas`: refaz `sistemas.json` com os textos revisados.
+6. `python3 -I W/coletor/verificar.py W`. Se terminar com erro, não publicar.
+7. Publicar em modo `patch` os arquivos de `meta.json` → `publicar`, mais os de `conteudo/` que mudaram.
+8. Salvar o build no GitHub.
+
+O que não couber no limite do coletor mantém o último valor bom. Eventos de uma fonte que falhou ficam no ar até o fim do alerta ou por até 3 dias.
 
 `python3 coletar.py PASTA --estatico` refaz também a geometria de rotas e rios (só quando necessário).
 

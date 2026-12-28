@@ -1,14 +1,14 @@
 # Regras de atualização e aprimoramento do Globo do Clima
 
-Estas regras valem para todo o conteúdo do globo. A rotina diária segue os passos na ordem, sem pular nenhum. Última mudança nas regras: 27/12/2026.
+Estas regras valem para todo o conteúdo do globo. A rotina diária segue os passos na ordem, sem pular nenhum. Última mudança nas regras: 28/12/2026.
 
 ## A. Atualização diária, às 02:00 (horário de Brasília)
 
-1. **Uma vez por dia.** A coleta completa começa às 02:00 de Brasília. Não há coletas parciais.
+1. **Uma vez por dia, com até 15 minutos de buscas.** A rotina começa às 02:00 de Brasília. A coleta de dados e a leitura das referências correm ao mesmo tempo e param juntas aos 15 minutos.
 2. **Partir do que está no ar.** Baixar a versão publicada (coletor, conteúdo e dados) para uma pasta limpa. Os dados no ar servem de reserva se uma fonte falhar.
-3. **Coletar todas as fontes.** Rodar o coletor inteiro: previsão, alertas, desastres, mar, rios, ar, navegação, focos de calor, clima espacial, céu e indicadores.
-4. **Guardar o último valor bom.** Fonte que falha não apaga nada: o dado anterior continua no ar, com a data dele à vista. Depois de 7 dias parada, procurar uma fonte substituta.
-5. **Abrir todas as referências.** Rodar `coletor/referencias.py` e abrir cada endereço da lista do dia. As que sustentam textos do site são lidas por inteiro.
+3. **Coletar todas as fontes.** Rodar o coletor inteiro, com limite próprio de 10 minutos: previsão, alertas, desastres, mar, rios, ar, navegação, focos de calor, clima espacial, céu e indicadores.
+4. **Guardar o último valor bom.** Fonte que falha ou não responde a tempo não apaga nada: o dado anterior continua no ar, com a data dele à vista. Depois de 7 dias parada, procurar uma fonte substituta.
+5. **Abrir as referências por prioridade.** Rodar `coletor/referencias.py` e abrir os endereços na ordem da lista: primeiro as que sustentam textos do site, lidas por inteiro, e depois as lidas há mais tempo. O que não couber nos 15 minutos vai para a frente da fila do dia seguinte, até percorrer todas.
 6. **Seguir as referências das referências.** Em cada fonte lida, anotar os estudos, dados e boletins que ela cita e incluí-los como fontes de 2º nível, dizendo quem os citou.
 7. **Procurar a edição nova.** Para cada fenômeno, buscar o boletim mais recente do órgão responsável (NOAA CPC e NHC, Copernicus, OMM, NSIDC, NASA, INPE, INMET, ANA, Cemaden).
 8. **Atualizar os fatos.** Mudar o texto só quando a fonte mudou, seguindo as regras da parte B.

@@ -4,6 +4,8 @@ Uso: python3 -I coletor/referencias.py PASTA
 1. Acrescenta à lista toda fonte citada em sistemas.json e ceu_eventos.json que ainda não esteja lá.
 2. Imprime o que abrir hoje: todas as referências vivas, todo dia; as fixas (artigos, catálogos e
    edições encerradas, marcadas com "fixa": true) só quando nunca foram lidas ou a cada 30 dias.
+A lista sai em ordem de prioridade: fontes dos textos do site e, depois, as lidas há mais tempo.
+O que não couber no limite de 15 minutos do dia fica na frente da fila do dia seguinte.
 A leitura em si é feita pela rotina (WebFetch), que então preenche `lida` e `publicada`.
 """
 import json
@@ -48,7 +50,7 @@ print(novas, 'referência(s) nova(s);', len(refs['itens']), 'no total')
 principais = {f['u'] for e in sis['fen'] for f in e['fontes']}
 limite = (date.today() - timedelta(days=30)).isoformat()
 hoje = [r for r in refs['itens'] if not r.get('fixa') or (r.get('lida') or '') < limite]
-hoje.sort(key=lambda r: (r['u'] not in principais, r['nivel'], r.get('lida') or ''))
-print(f"Abrir hoje: {len(hoje)} (as marcadas com * sustentam textos do site: ler por inteiro)")
+hoje.sort(key=lambda r: (r['u'] not in principais, r.get('lida') or '', r['nivel']))
+print(f"Abrir hoje: {len(hoje)} (as marcadas com * sustentam textos do site: ler por inteiro). A ordem é de prioridade: o que não couber no tempo fica para amanhã.")
 for r in hoje:
     print(f"{'*' if r['u'] in principais else '-'} [{r['nivel']}] {r['n']} | {r['u']} | última leitura: {r.get('lida') or 'nunca'}")
