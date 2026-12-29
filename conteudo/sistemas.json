@@ -9,7 +9,7 @@
    "lng": -125,
    "local": "Pacífico Equatorial (região Niño 3.4)",
    "prio": 1,
-   "resumo": "El Niño muito forte e perto do auge: na atualização de 21 de dezembro da NOAA/CPC, o índice semanal estava em +2,6 °C na região Niño-3.4 e em +5,3 °C na Niño-1+2, junto à América do Sul. A OMM prevê o pico em janeiro.",
+   "resumo": "El Niño muito forte e perto do auge: na atualização de 28 de dezembro da NOAA/CPC, o índice semanal seguia em +2,6 °C na região Niño-3.4 e estava em +4,6 °C na Niño-1+2, junto à América do Sul, ante +5,3 °C uma semana antes. A OMM prevê o pico em janeiro.",
    "papel": "Os números variam com a medida: a NOAA desconta o aquecimento médio dos trópicos (+2,3 °C na Niño-3.4 em novembro), e a OMM compara com a média de 1991–2020 (+3,2 °C). A OMM prevê +3,7 °C em janeiro e +2,8 °C em março. A NOAA dá mais de 81% de chance de El Niño forte a muito forte até jan–mar 2027 e 1 em 4 de um evento de intensidade histórica (índice relativo RONI de +2,5 °C ou mais) em nov–jan. No Brasil, o Painel El Niño indica, para dez–fev, chuva abaixo da média no Norte e no Nordeste e entre a normal e acima da média no Sul e em parte do Sudeste.",
    "eventos": [
     {
@@ -47,7 +47,7 @@
      "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml"
     },
     {
-     "n": "NOAA CPC — atualização semanal (21 dez 2026, PDF)",
+     "n": "NOAA CPC — atualização semanal (28 dez 2026, PDF)",
      "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/lanina/enso_evolution-status-fcsts-web.pdf"
     },
     {
@@ -84,7 +84,7 @@
      "PG"
     ]
    },
-   "verificado": "2026-12-28"
+   "verificado": "2026-12-29"
   },
   {
    "id": "seca-norte-nordeste",
@@ -96,7 +96,7 @@
    "local": "Norte e Nordeste do Brasil",
    "prio": 1,
    "resumo": "Em novembro, o Norte teve a seca mais severa do país, com seca extrema em 8% da região, e o Nordeste teve a maior área com seca, 97%. No Brasil, a área com seca passou de 66% para 67% (Monitor de Secas/ANA, 18 dez 2026).",
-   "papel": "A seca extrema cobre 26% do Acre, 25% de Pernambuco, 10% do Pará e 8% do Amazonas e do Piauí. No fim de novembro, os reservatórios do Nordeste tinham 43,1% da capacidade e 102 dos 389 açudes monitorados estavam abaixo de 20%. A ANA declarou escassez hídrica nos rios Purus (com o Acre e o Iaco) e Juruá até 28 de fevereiro de 2027, além do Tacutu e do Maú (Roraima) até abril. A previsão para dez–fev é de chuva abaixo da média nas duas regiões.",
+   "papel": "A seca extrema cobre 26% do Acre, 25% de Pernambuco, 10% do Pará e 8% do Amazonas e do Piauí. No fim de novembro, os reservatórios do Nordeste tinham 43,1% da capacidade e 102 dos 389 açudes monitorados estavam abaixo de 20%. A ANA declarou escassez hídrica nos rios Purus (com o Acre e o Iaco) e Juruá até 28 de fevereiro de 2027, além do Tacutu e do Maú (Roraima) até abril. Com outra medida, o índice integrado do Cemaden, 1.594 municípios do país (28,6%) tinham alguma condição de seca em novembro, 43 deles severa. A previsão para dez–fev é de chuva abaixo da média nas duas regiões.",
    "eventos": [
     {
      "data": "2026-09-30",
@@ -146,6 +146,10 @@
      "u": "https://dataserver.cptec.inpe.br/dataserver_diptc/web/Painel-Elnino/2026-2027/Painel-El-Ni%C3%B1o-06-novembro-2026.pdf"
     },
     {
+     "n": "Cemaden — secas e impactos no Brasil, novembro (3 dez 2026)",
+     "u": "https://www.gov.br/cemaden/pt-br/assuntos/monitoramento/impactos-seca/monitoramento-de-seca-para-o-brasil/monitoramento-de-secas-e-impactos-no-brasil-2013-novembro-2026"
+    },
+    {
      "n": "Monitor de Secas (ANA)",
      "u": "https://monitordesecas.ana.gov.br"
     }
@@ -160,7 +164,7 @@
      "Incêndio"
     ]
    },
-   "verificado": "2026-12-28"
+   "verificado": "2026-12-29"
   },
   {
    "id": "aquecimento-global",
@@ -173,7 +177,7 @@
    "prio": 1,
    "liga": {},
    "resumo": "Novembro de 2026 foi o primeiro mês já registrado acima de 2 °C: 2,05 °C sobre a média de 1850–1900 (Copernicus/ERA5).",
-   "papel": "Passar de 2 °C em um mês não significa romper o limite do Acordo de Paris, que se refere a médias de décadas. Até novembro, 2026 era o 2º ano mais quente e tinha mais de 70% de chance de igualar ou superar 2024. A superfície do mar também teve o novembro mais quente, com 20,92 °C.",
+   "papel": "Passar de 2 °C em um mês não significa romper o limite do Acordo de Paris, que se refere a médias de décadas. A NOAA, com outro método, calcula novembro em 1,8 °C, também recorde. Até novembro, 2026 era o 2º ano mais quente: o Copernicus dá mais de 70% de chance de igualar ou superar 2024, e a NOAA considera o 2º lugar o resultado mais provável. Para 2027, o Met Office prevê novo recorde, entre 1,58 °C e 1,82 °C. A superfície do mar também teve o novembro mais quente, com 20,92 °C.",
    "eventos": [
     {
      "data": "2026-11-09",
@@ -202,6 +206,18 @@
      "u": "https://climate.copernicus.eu/copernicus-november-2026-first-month-record-exceed-2degc-above-pre-industrial-levels"
     },
     {
+     "n": "OMM — recordes de novembro (11 dez 2026)",
+     "u": "https://wmo.int/media/news/temperature-records-smashed-november"
+    },
+    {
+     "n": "NOAA NCEI — clima global em novembro (9 dez 2026)",
+     "u": "https://www.ncei.noaa.gov/news/global-climate-202611"
+    },
+    {
+     "n": "Met Office — previsão para 2027 (10 dez 2026)",
+     "u": "https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2026/2027-heading-for-a-global-temperature-record"
+    },
+    {
      "n": "Copernicus — perguntas sobre temperatura",
      "u": "https://climate.copernicus.eu/temperature-qas"
     },
@@ -210,7 +226,7 @@
      "u": "https://wmo.int/resources/publication-series/state-of-climate-update-cop/state-of-climate-update-cop31"
     }
    ],
-   "verificado": "2026-12-28"
+   "verificado": "2026-12-29"
   },
   {
    "id": "furacoes-atlantico-2026",
@@ -222,7 +238,7 @@
    "local": "Atlântico Norte",
    "prio": 2,
    "resumo": "Temporada encerrada em 30 de novembro, muito fraca: 10 tempestades nomeadas (4 abaixo da média) e um único furacão, Isaias, que chegou à categoria 3.",
-   "papel": "A energia ciclônica acumulada (ACE) somou 20,6, ou 83% abaixo da média de 1991–2020, com 1 morte direta e danos de US$ 1,1 bilhão nos EUA (balanço ainda parcial do NHC). O El Niño aumenta o cisalhamento do vento no Atlântico e dificulta a formação de furacões; no Pacífico leste e central, a energia foi recorde.",
+   "papel": "A energia ciclônica acumulada (ACE) somou 20,6, ou 83% abaixo da média de 1991–2020, com 1 morte direta e danos de US$ 1,1 bilhão nos EUA (balanço ainda parcial do NHC). O El Niño aumenta o cisalhamento do vento no Atlântico e dificulta a formação de furacões; no Pacífico leste e central, a energia somou 359,5, acima do recorde anterior, de 318, em 2018 (NOAA).",
    "eventos": [
     {
      "data": "2026-06-17",
@@ -231,13 +247,13 @@
     },
     {
      "data": "2026-10-06",
-     "texto": "Isaias se forma; atinge 105 nós (categoria 3).",
-     "u": "https://www.nhc.noaa.gov/data/tcr/"
+     "texto": "Isaias se forma; vira furacão no dia 7, a data mais tardia para o primeiro da temporada desde 1966 (preliminar), e atinge 105 nós (categoria 3).",
+     "u": "https://www.noaa.gov/news-release/hurricane-season-wrap-up-el-nino-fueled-record-number-of-pacific-storms-but-calmed-atlantic"
     },
     {
      "data": "2026-10-09",
      "texto": "Isaias toca a Flórida, perto de Destin, como categoria 2.",
-     "u": "https://www.wptv.com/weather/tropical-weather/atlantic-hurricane-season-ends-with-one-hurricane-as-el-nino-fuels-record-pacific-activity"
+     "u": "https://www.noaa.gov/news-release/hurricane-season-wrap-up-el-nino-fueled-record-number-of-pacific-storms-but-calmed-atlantic"
     },
     {
      "data": "2026-11-30",
@@ -254,8 +270,8 @@
      "u": "https://www.nhc.noaa.gov/data/tcr/"
     },
     {
-     "n": "WPTV — fim da temporada e recorde no Pacífico (30 nov 2026)",
-     "u": "https://www.wptv.com/weather/tropical-weather/atlantic-hurricane-season-ends-with-one-hurricane-as-el-nino-fuels-record-pacific-activity"
+     "n": "NOAA — fim da temporada e recorde no Pacífico (24 nov 2026)",
+     "u": "https://www.noaa.gov/news-release/hurricane-season-wrap-up-el-nino-fueled-record-number-of-pacific-storms-but-calmed-atlantic"
     }
    ],
    "liga": {
@@ -270,7 +286,7 @@
      -10
     ]
    },
-   "verificado": "2026-12-28"
+   "verificado": "2026-12-29"
   },
   {
    "id": "ozonio-antartico",
@@ -319,7 +335,7 @@
     }
    ],
    "liga": {},
-   "verificado": "2026-12-28"
+   "verificado": "2026-12-29"
   },
   {
    "id": "gelo-artico",
@@ -377,7 +393,7 @@
      180
     ]
    },
-   "verificado": "2026-12-28"
+   "verificado": "2026-12-29"
   },
   {
    "id": "gelo-antartico",
@@ -427,7 +443,7 @@
      180
     ]
    },
-   "verificado": "2026-12-28"
+   "verificado": "2026-12-29"
   }
  ],
  "org": [
@@ -466,7 +482,7 @@
    "liga": {
     "sev": 4
    },
-   "verificado": "2026-12-28"
+   "verificado": "2026-12-29"
   },
   {
    "id": "inmet",
@@ -767,7 +783,7 @@
    "liga": {
     "sev": 4
    },
-   "verificado": "2026-12-28"
+   "verificado": "2026-12-29"
   },
   {
    "id": "meteoalarm",
@@ -895,19 +911,24 @@
    "lng": -76.85,
    "local": "Goddard, Greenbelt, EUA",
    "prio": 2,
-   "resumo": "Distribui, em até três horas, os focos de calor detectados pelos sensores VIIRS e MODIS dos satélites NOAA-20, Suomi NPP, Terra e Aqua.",
+   "resumo": "Distribui, em até três horas, os focos de calor detectados pelos sensores VIIRS, dos satélites NOAA-20 e NOAA-21, e MODIS, do Aqua. Os dados do Suomi NPP deixaram de ser produzidos em 2 de novembro de 2026.",
    "papel": "Fonte dos focos de calor das últimas 24 horas, contados por Estado neste globo.",
    "fontes": [
     {
      "n": "NASA FIRMS",
      "u": "https://firms.modaps.eosdis.nasa.gov/"
+    },
+    {
+     "n": "NASA Earthdata — fim dos dados do Suomi NPP no FIRMS (27 out 2026)",
+     "u": "https://www.earthdata.nasa.gov/news/blog/transitioning-from-suomi-npp-viirs-omps-what-firms-users-need-know"
     }
    ],
    "liga": {
     "fonte": [
      "NASA FIRMS"
     ]
-   }
+   },
+   "verificado": "2026-12-29"
   },
   {
    "id": "gvp",
