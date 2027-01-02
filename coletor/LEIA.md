@@ -1,49 +1,64 @@
-# Globo do Clima: como atualizar os dados
+# Globo do Clima: como funciona e como atualizar
 
-O site é estático: `index.html` lê os arquivos JSON ao lado dele e os confere a cada 5 minutos.
-Uma tarefa agendada roda o coletor a cada 3 horas e republica só os arquivos de dados.
+As regras de conteúdo, fontes e desempenho estão em `REGRAS.md`. Este arquivo é o manual técnico.
 
-## Passo a passo (sessão da tarefa agendada)
+O site é estático: `index.html` lê os arquivos JSON ao lado dele e confere a cada 5 minutos se há coleta nova.
+Uma tarefa agendada roda todo dia às 02:00 de Brasília (05:00 UTC) e republica os dados e os textos revisados.
 
-1. Baixe deste artefato, com read_file (parâmetro `paths`): `coletor/coletar.py.txt` e `coletor/paises_pt.json`.
-   Salve como `/home/claude/clima/coletor/coletar.py` e `/home/claude/clima/coletor/paises_pt.json`.
-2. `pip install --break-system-packages -q shapely timezonefinder`
-3. `python3 /home/claude/clima/coletor/coletar.py /home/claude/clima` (de 4 a 6 minutos).
-4. Confira `meta.json`: `fontes."MET Norway".ok` deve ser maior que 3000 e `eventos` maior que 50.
-   Se não for, não publique nada (o site continua com os dados anteriores).
-5. Publique com publish_files em modo `patch` exatamente os arquivos listados em `meta.json` → `publicar`
-   (caminho `as` igual ao nome do arquivo). Nunca envie `index.html`, imagens ou arquivos fora da lista.
+## Estrutura
 
-## Ciclo das fontes
+| Caminho | Conteúdo |
+|---|---|
+| `index.html`, `css/estilo.css` | página e visual |
+| `js/motor.js` | motor gráfico próprio (WebGL2): Terra, atmosfera, marcadores, fluxos, resolução adaptativa |
+| `js/app.js` | dados, painéis, fichas, busca, modos completo e leve |
+| `lib/` | topojson-client e satellite.js |
+| `img/` | Terra (dia, noite, relevo) e nuvens em 2K (leve) e 4K (completo) |
+| `conteudo/sistemas.json` | textos dos fenômenos e órgãos: é aqui que se atualizam os fatos |
+| `conteudo/ceu_eventos.json` | eclipses e chuvas de meteoros, com fonte |
+| `conteudo/referencias.json` | todas as fontes (nível 1) e as que elas citam (nível 2) |
+| `coletor/coletar.py` | coletor (no artefato: `coletor/coletar.py.txt`) |
+| `coletor/referencias.py`, `coletor/verificar.py` | lista do que ler hoje; portão de qualidade (no artefato, com `.txt`) |
 
-- Toda coleta: previsão de 4.596 Estados (MET Norway), vento sobre 637 pontos de mar, alertas e catástrofes
-  (INMET, NWS, MeteoAlarm, GDACS, NASA EONET, USGS), clima espacial e alertas da NOAA SWPC, bólidos e
-  asteroides (NASA JPL), órbitas de satélites, tráfego nas passagens marítimas (IMF PortWatch).
-- A cada 6 horas (coletas às 00, 06, 12 e 18 UTC): correntes, ondas e temperatura do mar (Copernicus Marine),
-  vazão de 48 grandes rios (GloFAS) e qualidade do ar. São fontes com cota diária; o espaçamento a mantém dentro do limite.
-- Geometria fixa (rotas marítimas e rios): `python3 coletar.py PASTA --estatico` só quando quiser regerar.
+## Passo a passo técnico
 
-## Arquivos
+As buscas (coleta e leitura de referências, juntas) não passam de 15 minutos.
 
-| Arquivo | Conteúdo | Frequência |
-|---|---|---|
-| `estados.json` | 4.596 Estados/províncias, fuso e célula de previsão | fixo |
-| `agora.json` | 30 h de temperatura, condição, chuva, vento e direção por célula | 3 h |
-| `previsao.json` | 36 h detalhadas e 9 dias por célula | 3 h |
-| `eventos.json` | catástrofes naturais e alertas oficiais | 3 h |
-| `sistemas.json` | fenômenos climáticos e órgãos, ligados aos eventos | 3 h |
-| `espaco.json` | índice Kp, vento solar, raios X, escalas NOAA, auroras | 3 h |
-| `ceu.json` | alertas espaciais, bólidos, asteroides, órbitas (TLE) | 3 h |
-| `mar_vento.json` | vento, temperatura do ar e pressão sobre o mar (24 h) | 3 h |
-| `navegacao.json` | navios por dia em 28 passagens marítimas (45 dias) | 3 h |
-| `mar_correntes.json` | correntes, ondas, ondulação e temperatura do mar | 6 h |
-| `rios_vazao.json` | vazão diária de 48 rios, 60 dias passados e 14 previstos | 6 h |
-| `ar.json` | qualidade do ar (AQI, PM2,5, PM10) | 6 h |
-| `rotas.json`, `rios_geo.json` | geometria de rotas marítimas e rios | fixo |
-| `meta.json` | horário, situação de cada fonte e lista `publicar` | 3 h |
+1. Baixar os arquivos no ar (menos `img/`) para `W`, uma pasta dentro do diretório de trabalho da sessão, tirando o `.txt` dos programas.
+2. `pip install --break-system-packages -q shapely timezonefinder`, esperando terminar.
+3. Marcar a hora e iniciar `python3 -I W/coletor/coletar.py W --limite 10` em segundo plano (costuma levar 6 minutos).
+4. Enquanto ela roda, `python3 -I W/coletor/referencias.py W`; abrir as referências na ordem e atualizar `conteudo/`. Parar aos 15 minutos.
+5. Com a coleta terminada, `python3 -I W/coletor/coletar.py W --sistemas`: refaz `sistemas.json` com os textos revisados.
+6. `python3 -I W/coletor/verificar.py W`. Se terminar com erro, não publicar.
+7. Publicar em modo `patch` os arquivos de `meta.json` → `publicar`, mais os de `conteudo/` que mudaram.
+8. Salvar o build no GitHub.
 
-Os planetas, estrelas, chuvas de meteoros, Sol, Lua, crepúsculos e passagens de satélites são calculados
-no navegador, ao vivo. Os alertas de rios, mar agitado, navegação, bólidos, clima espacial e chuvas de
-meteoros também são gerados no navegador a partir desses arquivos.
+O que não couber no limite do coletor mantém o último valor bom. Eventos de uma fonte que falhou ficam no ar até o fim do alerta ou por até 3 dias.
 
-Os textos curados dos fenômenos (listas `FEN` e `ORG` em `coletar.py`) foram verificados em 29/11/2026.
+`python3 coletar.py PASTA --estatico` refaz também a geometria de rotas e rios (só quando necessário).
+
+## Arquivos de dados (todos diários)
+
+| Arquivo | Conteúdo |
+|---|---|
+| `estados.json` | 4.596 Estados e províncias, fuso e célula de previsão |
+| `agora.json` | 48 h de temperatura, condição, chuva, vento, rajada e UV por célula |
+| `previsao/NN.json` | horas detalhadas e 9 dias; 128 células por arquivo, baixado só ao abrir um Estado |
+| `eventos.json`, `sistemas.json` | desastres e alertas; fenômenos e órgãos ligados a eles |
+| `espaco.json`, `ceu.json` | Kp, vento solar, auroras; alertas espaciais, bólidos, asteroides, órbitas |
+| `mar_vento.json`, `mar_correntes.json` | vento e pressão no mar (48 h); correntes, ondas, temperatura e maré |
+| `rios_vazao.json`, `navegacao.json` | vazão de 48 rios; navios em 28 passagens |
+| `ar.json`, `focos.json`, `indicadores.json` | qualidade do ar; focos de calor; indicadores globais |
+| `rotas.json`, `rios_geo.json`, `paises.json`, `countries-110m.json`, `estrelas.json` | geometria fixa |
+| `meta.json` | horário, situação de cada fonte (`mantido` = data do último valor bom) e a lista `publicar` |
+
+## Séries compactadas
+
+Em `agora.json` e `ar.json`, cada série é um texto em base 91: caracteres 35 a 126, pulando o 92.
+Um caractere guarda de 0 a 90; dois guardam de 0 a 8.280. Linha de `agora.json`:
+temperatura (décimos de °C + 1000, 2 caracteres), condição (1), chuva (2), vento (2), direção em passos de 4° (1),
+rajada (2), UV em passos de 0,2 (1) e, se diferente, a hora inicial.
+
+## Rede
+
+Uma fonte nova precisa ter o endereço liberado em Configurações do ambiente → hosts permitidos.

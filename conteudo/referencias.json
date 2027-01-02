@@ -1,0 +1,1042 @@
+{
+ "revisado": "2027-01-02",
+ "itens": [
+  {
+   "n": "NOAA CPC — discussão ENSO, dezembro",
+   "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml",
+   "nivel": 1,
+   "tema": "Clima e El Niño",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-10"
+  },
+  {
+   "n": "NOAA CPC — índice relativo RONI",
+   "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "NOAA CPC — discussão ENSO",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "NOAA CPC — probabilidades de intensidade, dez 2026",
+   "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/archives/?type=strengths&year=2026&month=12",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "NOAA CPC — discussão ENSO",
+   "lida": "2026-12-28",
+   "publicada": "",
+   "fixa": true
+  },
+  {
+   "n": "NOAA CPC — perspectiva mensal (fxus07)",
+   "u": "https://www.cpc.ncep.noaa.gov/products/predictions/90day/fxus07.html",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "The Watchers",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-17"
+  },
+  {
+   "n": "The Watchers — NOAA reduz chance de evento histórico",
+   "u": "https://watchers.news/2026/12/10/noaa-lowers-chance-of-historic-strength-el-nino-to-25-but-very-strong-event-remains-likely/",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "busca de conferência",
+   "lida": "2026-12-27",
+   "publicada": "2026-12-10",
+   "fixa": true
+  },
+  {
+   "n": "NOAA CPC — discussão ENSO, novembro",
+   "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_disc_nov2026/ensodisc.shtml",
+   "nivel": 1,
+   "tema": "Clima e El Niño",
+   "citada_por": "",
+   "lida": "2026-12-28",
+   "publicada": "2026-11-12",
+   "fixa": true
+  },
+  {
+   "n": "Copernicus C3S — novembro de 2026",
+   "u": "https://climate.copernicus.eu/copernicus-november-2026-first-month-record-exceed-2degc-above-pre-industrial-levels",
+   "nivel": 1,
+   "tema": "Clima e El Niño",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-09",
+   "nota": "A página traz dois valores para o Niño 3.4 de novembro (3,30 e 3,21 °C); o site usa os da NOAA."
+  },
+  {
+   "n": "Copernicus — perguntas sobre temperatura",
+   "u": "https://climate.copernicus.eu/temperature-qas",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "Copernicus C3S — novembro de 2026",
+   "lida": "2026-12-28",
+   "publicada": "2021-12",
+   "fixa": true
+  },
+  {
+   "n": "Copernicus — mudança do período de referência",
+   "u": "https://climate.copernicus.eu/new-decade-brings-reference-period-change-climate-data",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "Copernicus C3S — novembro de 2026",
+   "lida": "2026-12-28",
+   "publicada": "2021-02-09",
+   "fixa": true
+  },
+  {
+   "n": "OMM — State of the Climate Update COP31",
+   "u": "https://wmo.int/resources/publication-series/state-of-climate-update-cop/state-of-climate-update-cop31",
+   "nivel": 1,
+   "tema": "Clima e El Niño",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-11-09"
+  },
+  {
+   "n": "Painel El Niño nº 6 (PDF)",
+   "u": "https://dataserver.cptec.inpe.br/dataserver_diptc/web/Painel-Elnino/2026-2027/Painel-El-Ni%C3%B1o-06-novembro-2026.pdf",
+   "nivel": 1,
+   "tema": "Seca no Brasil",
+   "citada_por": "",
+   "lida": "2026-12-29",
+   "publicada": "2026-11",
+   "nota": "Lido na cópia publicada pelo INPE em gov.br.",
+   "fixa": true
+  },
+  {
+   "n": "ANA — 6ª edição do Painel El Niño",
+   "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/ana-aponta-seca-grave-em-29-da-regiao-norte-e-reservatorios-do-sin-com-56-do-volume-util-na-6a-edicao-do-painel-el-nino-1",
+   "nivel": 1,
+   "tema": "Seca no Brasil",
+   "citada_por": "",
+   "lida": "2026-12-29",
+   "publicada": "2026-12-01",
+   "fixa": true
+  },
+  {
+   "n": "ANA — boletins mensais do Painel El Niño",
+   "u": "https://www.gov.br/ana/pt-br/sala-de-situacao/painel-el-nino/el-nino-boletim-mensal",
+   "nivel": 2,
+   "tema": "Seca no Brasil",
+   "citada_por": "ANA — 6ª edição do Painel El Niño",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-01"
+  },
+  {
+   "n": "Portal Amazônia — El Niño e seca no Norte",
+   "u": "https://portalamazonia.com/meio-ambiente/el-nino-seca-norte-2027/",
+   "nivel": 2,
+   "tema": "Seca no Brasil",
+   "citada_por": "busca de conferência",
+   "lida": "2026-12-27",
+   "publicada": "2026-11-11",
+   "fixa": true
+  },
+  {
+   "n": "A Gazeta do Acre — mapa de novembro do Monitor de Secas",
+   "u": "https://agazetadoacre.com/2026/12/noticias/geral/acre-tem-a-seca-mais-severa-do-brasil-e-registra-situacao-mais-critica-dos-ultimos-dois-anos/",
+   "nivel": 1,
+   "tema": "Seca no Brasil",
+   "citada_por": "",
+   "lida": "2026-12-27",
+   "publicada": "2026-12-19",
+   "nota": "Substituída em 28/12/2026 pela notícia da ANA sobre o mesmo mapa.",
+   "fixa": true
+  },
+  {
+   "n": "OMM — buraco de ozônio de 2026 se fecha",
+   "u": "https://wmo.int/media/news/unusually-large-2026-antarctic-ozone-hole-closes",
+   "nivel": 1,
+   "tema": "Ozônio",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-14"
+  },
+  {
+   "n": "NASA Earth Observatory — máximo de 2026",
+   "u": "https://science.nasa.gov/earth/earth-observatory/ozone-hole-reaches-its-2026-maximum/",
+   "nivel": 1,
+   "tema": "Ozônio",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-11-09"
+  },
+  {
+   "n": "Copernicus CAMS — fechamento abrupto",
+   "u": "https://atmosphere.copernicus.eu/largest-ozone-hole-recent-years-closes-abruptly",
+   "nivel": 2,
+   "tema": "Ozônio",
+   "citada_por": "OMM — buraco de ozônio de 2026 se fecha",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-07"
+  },
+  {
+   "n": "OMM — Boletim de Ozônio e UV nº 4",
+   "u": "https://wmo.int/resources/publication-series/wmo-ozone-and-uv-bulletin/no-4-sep-2026",
+   "nivel": 2,
+   "tema": "Ozônio",
+   "citada_por": "OMM — buraco de ozônio de 2026 se fecha",
+   "lida": "2026-12-28",
+   "publicada": "2026-09-16",
+   "fixa": true
+  },
+  {
+   "n": "Secretariado do Ozônio (PNUMA)",
+   "u": "https://ozone.unep.org/about",
+   "nivel": 2,
+   "tema": "Ozônio",
+   "citada_por": "OMM — buraco de ozônio de 2026 se fecha",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "Newman et al. (2006), Geophysical Research Letters 33(12)",
+   "u": "https://science.nasa.gov/earth/earth-observatory/ozone-hole-reaches-its-2026-maximum/#Newman2006",
+   "nivel": 2,
+   "tema": "Ozônio",
+   "citada_por": "NASA Earth Observatory — máximo de 2026",
+   "lida": "",
+   "publicada": "",
+   "nota": "Artigo citado na página; não lido.",
+   "fixa": true
+  },
+  {
+   "n": "Strahan e Douglass (2018), Geophysical Research Letters 45(1)",
+   "u": "https://science.nasa.gov/earth/earth-observatory/ozone-hole-reaches-its-2026-maximum/#Strahan2018",
+   "nivel": 2,
+   "tema": "Ozônio",
+   "citada_por": "NASA Earth Observatory — máximo de 2026",
+   "lida": "",
+   "publicada": "",
+   "nota": "Artigo citado na página; não lido.",
+   "fixa": true
+  },
+  {
+   "n": "NSIDC — análise de novembro",
+   "u": "https://nsidc.org/sea-ice-today/analyses/november-drags-its-feet",
+   "nivel": 1,
+   "tema": "Gelo marinho",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-08"
+  },
+  {
+   "n": "NSIDC — mínimo ártico e máximo antártico de 2026",
+   "u": "https://nsidc.org/sea-ice-today/analyses/arctic-sea-ice-minimum-ties-tenth-lowest-0",
+   "nivel": 1,
+   "tema": "Gelo marinho",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-09-23",
+   "fixa": true
+  },
+  {
+   "n": "Chan, Silvano e Josey (2026), PNAS 123(30)",
+   "u": "https://doi.org/10.1073/pnas.2614134123",
+   "nivel": 2,
+   "tema": "Gelo marinho",
+   "citada_por": "NSIDC — análise de novembro",
+   "lida": "",
+   "publicada": "",
+   "fixa": true
+  },
+  {
+   "n": "Ferreira et al. (2015), Journal of Climate 28(3)",
+   "u": "https://doi.org/10.1175/JCLI-D-14-00313.1",
+   "nivel": 2,
+   "tema": "Gelo marinho",
+   "citada_por": "NSIDC — análise de novembro",
+   "lida": "",
+   "publicada": "",
+   "fixa": true
+  },
+  {
+   "n": "Garfinkel e Butler (2019), Reviews of Geophysics 57(1)",
+   "u": "https://doi.org/10.1029/2018RG000596",
+   "nivel": 2,
+   "tema": "Gelo marinho",
+   "citada_por": "NSIDC — análise de novembro",
+   "lida": "",
+   "publicada": "",
+   "fixa": true
+  },
+  {
+   "n": "Spira et al. (2026), BAMS 107",
+   "u": "https://doi.org/10.1175/BAMS-D-25-0340.1",
+   "nivel": 2,
+   "tema": "Gelo marinho",
+   "citada_por": "NSIDC — análise de novembro",
+   "lida": "",
+   "publicada": "",
+   "fixa": true
+  },
+  {
+   "n": "NSIDC — Sea Ice Index",
+   "u": "https://nsidc.org/data/seaice_index",
+   "nivel": 2,
+   "tema": "Gelo marinho",
+   "citada_por": "NSIDC — análise de novembro",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "Carbon Brief — 3º menor pico antártico",
+   "u": "https://www.carbonbrief.org/concerning-low-sea-ice-persists-as-antarctic-hits-third-lowest-winter-peak",
+   "nivel": 1,
+   "tema": "Gelo marinho",
+   "citada_por": "",
+   "lida": "2026-12-27",
+   "publicada": "",
+   "fixa": true
+  },
+  {
+   "n": "PIOMAS — volume de gelo",
+   "u": "https://psc.apl.uw.edu/research/projects/arctic-sea-ice-volume-anomaly/data/",
+   "nivel": 2,
+   "tema": "Gelo marinho",
+   "citada_por": "Carbon Brief — 3º menor pico antártico",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "NASA — visualização do mínimo ártico",
+   "u": "https://svs.gsfc.nasa.gov/5677",
+   "nivel": 2,
+   "tema": "Gelo marinho",
+   "citada_por": "NSIDC — mínimo ártico e máximo antártico de 2026",
+   "lida": "2026-12-28",
+   "publicada": "2026-09-23",
+   "fixa": true
+  },
+  {
+   "n": "NOAA NHC — balanço da temporada 2026",
+   "u": "https://www.nhc.noaa.gov/data/tcr/",
+   "nivel": 1,
+   "tema": "Furacões",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-28"
+  },
+  {
+   "n": "WPTV — fim da temporada",
+   "u": "https://www.wptv.com/weather/tropical-weather/atlantic-hurricane-season-ends-with-one-hurricane-as-el-nino-fuels-record-pacific-activity",
+   "nivel": 1,
+   "tema": "Furacões",
+   "citada_por": "",
+   "lida": "2026-12-27",
+   "publicada": "2026-11-30",
+   "fixa": true
+  },
+  {
+   "n": "NASA — eclipses de 2027",
+   "u": "https://eclipse.gsfc.nasa.gov/OH/OH2027.html",
+   "nivel": 1,
+   "tema": "Céu",
+   "citada_por": "",
+   "lida": "2026-12-27",
+   "publicada": "",
+   "fixa": true
+  },
+  {
+   "n": "IMO — calendário de meteoros 2027 (PDF)",
+   "u": "https://imo.net/files/meteor-shower/cal2027.pdf",
+   "nivel": 1,
+   "tema": "Céu",
+   "citada_por": "",
+   "lida": "2026-12-27",
+   "publicada": "",
+   "fixa": true
+  },
+  {
+   "n": "Eclipse anular de 6 fev 2027 (Wikipédia, faixa)",
+   "u": "https://en.wikipedia.org/wiki/Solar_eclipse_of_February_6,_2027",
+   "nivel": 2,
+   "tema": "Céu",
+   "citada_por": "busca de conferência",
+   "lida": "2026-12-27",
+   "publicada": "",
+   "fixa": true
+  },
+  {
+   "n": "Eclipse total de 2 ago 2027 (Wikipédia, faixa)",
+   "u": "https://en.wikipedia.org/wiki/Solar_eclipse_of_August_2,_2027",
+   "nivel": 2,
+   "tema": "Céu",
+   "citada_por": "busca de conferência",
+   "lida": "2026-12-27",
+   "publicada": "",
+   "fixa": true
+  },
+  {
+   "n": "NASA — catálogo Saros 131",
+   "u": "https://eclipse.gsfc.nasa.gov/SEsaros/SEsaros131.html",
+   "nivel": 2,
+   "tema": "Céu",
+   "citada_por": "Eclipse anular de 6 fev 2027",
+   "lida": "2026-12-28",
+   "publicada": "",
+   "fixa": true
+  },
+  {
+   "n": "MET Norway — previsão do tempo",
+   "u": "https://api.met.no/weatherapi/locationforecast/2.0/documentation",
+   "nivel": 1,
+   "tema": "Dados coletados",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "Open-Meteo — qualidade do ar (Copernicus CAMS)",
+   "u": "https://open-meteo.com/en/docs/air-quality-api",
+   "nivel": 1,
+   "tema": "Dados coletados",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "Open-Meteo — mar (Copernicus Marine)",
+   "u": "https://open-meteo.com/en/docs/marine-weather-api",
+   "nivel": 1,
+   "tema": "Dados coletados",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "Open-Meteo — rios (GloFAS)",
+   "u": "https://open-meteo.com/en/docs/flood-api",
+   "nivel": 1,
+   "tema": "Dados coletados",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "USGS — terremotos",
+   "u": "https://earthquake.usgs.gov/earthquakes/feed/",
+   "nivel": 1,
+   "tema": "Dados coletados",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "NOAA SWPC — clima espacial",
+   "u": "https://www.swpc.noaa.gov/",
+   "nivel": 1,
+   "tema": "Dados coletados",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "Climate Reanalyzer — ERA5 e OISST",
+   "u": "https://climatereanalyzer.org/clim/t2_daily/",
+   "nivel": 1,
+   "tema": "Dados coletados",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "NOAA GML — CO₂ em Mauna Loa",
+   "u": "https://gml.noaa.gov/ccgg/trends/",
+   "nivel": 1,
+   "tema": "Dados coletados",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-16"
+  },
+  {
+   "n": "Shipping Lanes — geometria das rotas",
+   "u": "https://github.com/newzealandpaul/Shipping-Lanes",
+   "nivel": 1,
+   "tema": "Dados coletados",
+   "citada_por": "",
+   "lida": "2026-12-28",
+   "publicada": "",
+   "fixa": true
+  },
+  {
+   "n": "Natural Earth — limites e rios",
+   "u": "https://www.naturalearthdata.com/",
+   "nivel": 1,
+   "tema": "Dados coletados",
+   "citada_por": "",
+   "lida": "2026-12-28",
+   "publicada": "",
+   "fixa": true
+  },
+  {
+   "n": "HYG Database — estrelas (CC BY-SA 4.0)",
+   "u": "https://github.com/astronexus/HYG-Database",
+   "nivel": 1,
+   "tema": "Dados coletados",
+   "citada_por": "",
+   "lida": "2026-12-28",
+   "publicada": "",
+   "fixa": true,
+   "nota": "O projeto mudou para codeberg.org/astronexus/hyg; esta cópia está arquivada desde 14/02/2025."
+  },
+  {
+   "n": "NASA Visible Earth — imagens da Terra e nuvens",
+   "u": "https://visibleearth.nasa.gov/",
+   "nivel": 1,
+   "tema": "Dados coletados",
+   "citada_por": "",
+   "lida": "2026-12-28",
+   "publicada": "",
+   "fixa": true
+  },
+  {
+   "n": "Monitor de Secas (ANA)",
+   "u": "https://monitordesecas.ana.gov.br",
+   "nivel": 1,
+   "tema": "Fenômenos",
+   "citada_por": "",
+   "lida": "",
+   "publicada": "",
+   "nota": "O mapa é interativo e não pôde ser lido pela rotina; os números vêm da notícia mensal da ANA."
+  },
+  {
+   "n": "NASA Ozone Watch",
+   "u": "https://ozonewatch.gsfc.nasa.gov/meteorology/",
+   "nivel": 1,
+   "tema": "Fenômenos",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-16"
+  },
+  {
+   "n": "NASA — mínimo do Ártico em 2026",
+   "u": "https://science.nasa.gov/science-research/earth-science/climate-science/sea-ice/arctic-sea-ice-2026-min/",
+   "nivel": 1,
+   "tema": "Fenômenos",
+   "citada_por": "",
+   "lida": "2026-12-27",
+   "publicada": "2026-09-23",
+   "fixa": true
+  },
+  {
+   "n": "INMET — Alert-AS",
+   "u": "https://alertas2.inmet.gov.br/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "",
+   "publicada": ""
+  },
+  {
+   "n": "Cemaden",
+   "u": "https://www.gov.br/cemaden/pt-br",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "CPTEC/INPE",
+   "u": "https://www.cptec.inpe.br/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "weather.gov — alertas",
+   "u": "https://alerts.weather.gov/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2026-12-29",
+   "publicada": ""
+  },
+  {
+   "n": "NHC",
+   "u": "https://www.nhc.noaa.gov/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "JTWC",
+   "u": "https://www.metoc.navy.mil/jtwc/jtwc.html",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "",
+   "publicada": ""
+  },
+  {
+   "n": "JMA",
+   "u": "https://www.jma.go.jp/jma/indexe.html",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "IMD",
+   "u": "https://mausam.imd.gov.in/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "Météo-France La Réunion",
+   "u": "https://meteofrance.re/fr/cyclone",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "BoM",
+   "u": "https://www.bom.gov.au/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "Copernicus Climate Change Service",
+   "u": "https://climate.copernicus.eu/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "MeteoAlarm",
+   "u": "https://meteoalarm.org/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "",
+   "publicada": ""
+  },
+  {
+   "n": "USGS Earthquake Hazards",
+   "u": "https://earthquake.usgs.gov/earthquakes/map/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2026-12-29",
+   "publicada": ""
+  },
+  {
+   "n": "tsunami.gov",
+   "u": "https://www.tsunami.gov/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "EMSC",
+   "u": "https://www.emsc-csem.org/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "NASA FIRMS",
+   "u": "https://firms.modaps.eosdis.nasa.gov/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "Smithsonian GVP — relatório semanal",
+   "u": "https://volcano.si.edu/reports_weekly.cfm",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-23"
+  },
+  {
+   "n": "NASA EONET",
+   "u": "https://eonet.gsfc.nasa.gov/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-11-24"
+  },
+  {
+   "n": "GDACS",
+   "u": "https://www.gdacs.org/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "IMF PortWatch",
+   "u": "https://portwatch.imf.org/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "",
+   "publicada": ""
+  },
+  {
+   "n": "GloFAS",
+   "u": "https://global-flood.emergency.copernicus.eu/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "",
+   "publicada": ""
+  },
+  {
+   "n": "Copernicus Marine Service",
+   "u": "https://marine.copernicus.eu/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": ""
+  },
+  {
+   "n": "CNEOS — aproximações",
+   "u": "https://cneos.jpl.nasa.gov/ca/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2026-12-29",
+   "publicada": ""
+  },
+  {
+   "n": "CNEOS — bólidos",
+   "u": "https://cneos.jpl.nasa.gov/fireballs/",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "2026-12-29",
+   "publicada": ""
+  },
+  {
+   "n": "SMN Argentina — alertas",
+   "u": "https://www.smn.gob.ar/alertas",
+   "nivel": 1,
+   "tema": "Órgãos",
+   "citada_por": "",
+   "lida": "",
+   "publicada": ""
+  },
+  {
+   "n": "Farman, Gardiner e Shanklin (1985), Nature 315",
+   "u": "https://www.nature.com/articles/315207a0",
+   "nivel": 2,
+   "tema": "Ozônio",
+   "citada_por": "Copernicus CAMS — fechamento abrupto",
+   "lida": "",
+   "publicada": "",
+   "fixa": true
+  },
+  {
+   "n": "NASA — 2026 Ozone Hole",
+   "u": "https://science.nasa.gov/earth/2026-ozone-hole/",
+   "nivel": 2,
+   "tema": "Ozônio",
+   "citada_por": "Copernicus CAMS — fechamento abrupto",
+   "lida": "2026-12-28",
+   "publicada": "2026-11-04",
+   "fixa": true
+  },
+  {
+   "n": "Copernicus CAMS — três temporadas peculiares",
+   "u": "https://atmosphere.copernicus.eu/three-peculiar-antarctic-ozone-hole-seasons-row-what-we-know",
+   "nivel": 2,
+   "tema": "Ozônio",
+   "citada_por": "Copernicus CAMS — fechamento abrupto",
+   "lida": "2026-12-28",
+   "publicada": "2022-12-13",
+   "fixa": true
+  },
+  {
+   "n": "NOAA CPC — atualização semanal do ENSO (PDF)",
+   "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/lanina/enso_evolution-status-fcsts-web.pdf",
+   "nivel": 1,
+   "tema": "Clima e El Niño",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-28"
+  },
+  {
+   "n": "OMM — El Niño perto do pico",
+   "u": "https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027",
+   "nivel": 1,
+   "tema": "Clima e El Niño",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-22",
+   "fixa": true
+  },
+  {
+   "n": "OMM — perspectiva sazonal jan–mar 2027",
+   "u": "https://wmo.int/resources/publication-series/global-seasonal-climate-updates/gscu-jfm2027",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "OMM — El Niño perto do pico",
+   "lida": "2026-12-29",
+   "publicada": "2026-12-22",
+   "fixa": true
+  },
+  {
+   "n": "OMM — El Niño recorde segue até março de 2027",
+   "u": "https://wmo.int/media/press-release/record-breaking-el-nino-set-continue-until-least-march-2027",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "busca de conferência",
+   "lida": "2026-12-28",
+   "publicada": "2026-12-03",
+   "fixa": true
+  },
+  {
+   "n": "OMM — estado do clima em 2026 (comunicado)",
+   "u": "https://wmo.int/media/press-release/state-of-climate-2026-gives-new-meaning-phrase-charts",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "OMM — State of the Climate Update COP31",
+   "lida": "2026-12-28",
+   "publicada": "2026-11-09",
+   "fixa": true
+  },
+  {
+   "n": "Copernicus — temperatura do ar em novembro de 2026",
+   "u": "https://climate.copernicus.eu/surface-air-temperature-november-2026",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "Copernicus — novembro de 2026, primeiro mês acima de 2 °C",
+   "lida": "2026-12-28",
+   "publicada": "2026-12",
+   "fixa": true
+  },
+  {
+   "n": "Copernicus — gelo marinho em novembro de 2026",
+   "u": "https://climate.copernicus.eu/sea-ice-cover-november-2026",
+   "nivel": 2,
+   "tema": "Gelo marinho",
+   "citada_por": "Copernicus — novembro de 2026, primeiro mês acima de 2 °C",
+   "lida": "2026-12-28",
+   "publicada": "2026-12",
+   "fixa": true
+  },
+  {
+   "n": "Copernicus — novembro de 2026, primeiro mês acima de 2 °C",
+   "u": "https://climate.copernicus.eu/november-2026-first-month-over-2degc-above-pre-industrial-levels",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "Copernicus Climate Change Service",
+   "lida": "2026-12-28",
+   "publicada": "2026-12-11",
+   "fixa": true
+  },
+  {
+   "n": "ANA — Monitor de Secas, mapa de novembro",
+   "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/seca-se-intensifica-no-nordeste-e-norte-fenomeno-se-abranda-no-sudeste-e-permanece-estavel-no-centro-oeste-e-sul-segundo-monitor-de-secas",
+   "nivel": 1,
+   "tema": "Seca no Brasil",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-18",
+   "fixa": true
+  },
+  {
+   "n": "ANA — escassez hídrica no Purus e no Juruá",
+   "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/diretoria-colegiada-da-ana-aprova-agenda-regulatoria-202720132028-e-norma-de-saneamento",
+   "nivel": 1,
+   "tema": "Seca no Brasil",
+   "citada_por": "",
+   "lida": "2026-12-29",
+   "publicada": "2026-12-15",
+   "fixa": true
+  },
+  {
+   "n": "ANA — Monitor de Secas, mapa de outubro",
+   "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/seca-se-intensifica-no-centro-oeste-nordeste-e-norte-fenomeno-volta-a-ser-registrado-no-sul-e-se-abranda-no-sudeste-segundo-monitor-de-secas",
+   "nivel": 2,
+   "tema": "Seca no Brasil",
+   "citada_por": "busca de conferência",
+   "lida": "2026-12-28",
+   "publicada": "2026-11-19",
+   "fixa": true
+  },
+  {
+   "n": "Secretariado do Ozônio — resumo da MOP38",
+   "u": "https://ozone.unep.org/mop38-summary",
+   "nivel": 2,
+   "tema": "Ozônio",
+   "citada_por": "OMM — buraco de ozônio de 2026 se fecha",
+   "lida": "2026-12-28",
+   "publicada": "2026-11-11",
+   "fixa": true
+  },
+  {
+   "n": "NOAA — balanço da temporada de furacões de 2026",
+   "u": "https://www.noaa.gov/news-release/hurricane-season-wrap-up-el-nino-fueled-record-number-of-pacific-storms-but-calmed-atlantic",
+   "nivel": 2,
+   "tema": "Furacões",
+   "citada_por": "NHC",
+   "lida": "2027-01-02",
+   "publicada": "2026-11-24",
+   "fixa": true
+  },
+  {
+   "n": "NOAA NESDIS — balanço da temporada de 2026",
+   "u": "https://nesdis.noaa.gov/news/2026-hurricane-season-wrap",
+   "nivel": 2,
+   "tema": "Furacões",
+   "citada_por": "NOAA — balanço da temporada de furacões de 2026",
+   "lida": "2026-12-29",
+   "publicada": "",
+   "fixa": true
+  },
+  {
+   "n": "OMM — recordes de temperatura em novembro",
+   "u": "https://wmo.int/media/news/temperature-records-smashed-november",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "OMM — El Niño perto do pico",
+   "lida": "2026-12-29",
+   "publicada": "2026-12-11",
+   "fixa": true
+  },
+  {
+   "n": "NOAA NCEI — clima global em novembro de 2026",
+   "u": "https://www.ncei.noaa.gov/news/global-climate-202611",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "OMM — recordes de temperatura em novembro",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-09",
+   "fixa": true
+  },
+  {
+   "n": "Met Office — previsão da temperatura de 2027",
+   "u": "https://www.metoffice.gov.uk/about-us/news-and-media/media-centre/weather-and-climate-news/2026/2027-heading-for-a-global-temperature-record",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "OMM — recordes de temperatura em novembro",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-10",
+   "fixa": true
+  },
+  {
+   "n": "Cemaden — secas e impactos no Brasil, novembro",
+   "u": "https://www.gov.br/cemaden/pt-br/assuntos/monitoramento/impactos-seca/monitoramento-de-seca-para-o-brasil/monitoramento-de-secas-e-impactos-no-brasil-2013-novembro-2026",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "Cemaden",
+   "lida": "2026-12-29",
+   "publicada": "2026-12-03",
+   "fixa": true
+  },
+  {
+   "n": "Cemaden — El Niño amplifica ondas de calor no Brasil",
+   "u": "https://www.gov.br/cemaden/pt-br/assuntos/noticias-cemaden/extremos-climaticos-estudo-revela-que-el-nino-amplifica-duracao-frequencia-e-intensidade-de-ondas-de-calor-no-brasil",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "Cemaden",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-28",
+   "fixa": true
+  },
+  {
+   "n": "NASA Earthdata — fim dos dados do Suomi NPP no FIRMS",
+   "u": "https://www.earthdata.nasa.gov/news/blog/transitioning-from-suomi-npp-viirs-omps-what-firms-users-need-know",
+   "nivel": 2,
+   "tema": "Órgãos",
+   "citada_por": "busca de conferência",
+   "lida": "2026-12-29",
+   "publicada": "2026-10-27",
+   "fixa": true
+  },
+  {
+   "n": "ANA — 7ª edição do Painel El Niño",
+   "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/painel-el-nino-de-dezembro-indica-reducao-gradual-na-forca-do-fenomeno-no-comeco-de-2027-e-reservatorios-do-sin-no-maior-nivel-desde-2015",
+   "nivel": 1,
+   "tema": "Clima e El Niño",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-31",
+   "fixa": true
+  },
+  {
+   "n": "Painel El Niño nº 7 (PDF)",
+   "u": "https://www.gov.br/ana/pt-br/sala-de-situacao/painel-el-nino/boletins/mensal-2026/painel-el-nino-07.pdf",
+   "nivel": 1,
+   "tema": "Clima e El Niño",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-30",
+   "fixa": true
+  },
+  {
+   "n": "INMET — boletim de dezembro do Painel El Niño",
+   "u": "https://portal.inmet.gov.br/noticias/painel-el-ni%C3%B1o-boletim-de-dezembro-%C3%A9-divulgado",
+   "nivel": 1,
+   "tema": "Clima e El Niño",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-30",
+   "fixa": true
+  },
+  {
+   "n": "Resolução ANA nº 311/2026 — escassez nos rios Tacutu e Maú",
+   "u": "https://www.gov.br/ana/pt-br/legislacao/resolucoes/resolucoes-regulatorias/2026/311",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "ANA — 7ª edição do Painel El Niño",
+   "lida": "2027-01-02",
+   "publicada": "2026-11-10",
+   "fixa": true
+  },
+  {
+   "n": "Resolução ANA nº 315/2026 — escassez nos rios Purus e Juruá",
+   "u": "https://www.gov.br/ana/pt-br/legislacao/resolucoes/resolucoes-regulatorias/2026/315",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "ANA — 7ª edição do Painel El Niño",
+   "lida": "",
+   "publicada": "",
+   "fixa": true
+  },
+  {
+   "n": "OMM — perspectiva sazonal global, jan–mar 2027",
+   "u": "https://wmo.int/ar/node/39390",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "OMM — El Niño perto do pico",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-22",
+   "fixa": true
+  }
+ ]
+}

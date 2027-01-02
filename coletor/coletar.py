@@ -3,26 +3,45 @@
 
 Gera, na pasta indicada (padrão: diretório pai deste arquivo):
   estados.json   - todos os Estados/províncias do mundo (Natural Earth admin-1)
-  agora.json     - 24 h de temperatura, condição, chuva e vento por célula + qualidade do ar
-  previsao.json  - 48 h horárias e 9 dias de previsão por célula (carregado sob demanda)
+  agora.json     - 48 h de temperatura, condição, chuva, vento, rajada e UV por célula (séries em base 91)
+  previsao/NN.json - 48 h horárias e 9 dias de previsão, em partes de 128 células (baixadas sob demanda)
   eventos.json   - catástrofes naturais e alertas oficiais em curso
   sistemas.json  - fenômenos climáticos e órgãos de monitoramento, ligados aos eventos
   espaco.json    - clima espacial (Kp, vento solar, raios X, escalas NOAA) e oval de auroras
   meta.json      - horário da coleta e situação de cada fonte
 
-Fontes: MET Norway (previsão), Open-Meteo (qualidade do ar), INMET, NWS/NOAA, MeteoAlarm,
-GDACS, NASA EONET, USGS, NOAA SWPC. Uso: python3 coletar.py [pasta_saida]
+A coleta é sempre completa e roda uma vez por dia (02:00 de Brasília). Antes de rodar, a pasta de
+saída deve ter os JSON publicados: se uma fonte falha, o último valor bom é mantido e marcado.
+
+Fontes: MET Norway (previsão), Open-Meteo (ar, mar, rios), INMET, NWS/NOAA, MeteoAlarm,
+GDACS, NASA EONET, USGS, EMSC, NOAA NHC, tsunami.gov, Smithsonian GVP, NASA FIRMS, NOAA SWPC,
+Climate Reanalyzer, NOAA GML, NSIDC, NOAA CPC. Uso: python3 coletar.py [pasta_saida] [--limite MIN] [--sistemas] [--estatico]
+  --limite MIN  tempo máximo da coleta (padrão: 10 minutos); o que não couber mantém o último valor bom
+  --sistemas    só refaz sistemas.json a partir de conteudo/sistemas.json, sem coletar nada
 """
 import json, math, os, re, sys, time, unicodedata, gzip, io
 import urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
 
-OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 and not sys.argv[1].startswith('--') else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UA = 'GloboDoClima/1.0 (painel educativo; claude.ai artifact)'
 NOW = datetime.now(timezone.utc)
-ISO = NOW.strftime('%Y-%m-%dT%H:%M:%SZ')
+ISO = NOW.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
 STATUS = {}
+LIMITE = float(sys.argv[sys.argv.index('--limite') + 1]) * 60 if '--limite' in sys.argv else 600
+INICIO = time.monotonic()
+_FASE = [LIMITE]
+
+def prazo(fracao):
+    """Até que fração do tempo total a fase atual pode ir."""
+    _FASE[0] = LIMITE * fracao
+
+def resta():
+    return INICIO + _FASE[0] - time.monotonic()
+
+def pausa(seg):
+    time.sleep(max(0, min(seg, resta())))
 
 def log(*a):
     print(time.strftime('%H:%M:%S'), *a, flush=True)
@@ -30,16 +49,26 @@ def log(*a):
 def get(url, tries=3, timeout=60, ua=UA, raw=False):
     last = None
     for i in range(tries):
+        if resta() <= 0:
+            raise TimeoutError('tempo da coleta esgotado')
         try:
             req = urllib.request.Request(url, headers={'User-Agent': ua, 'Accept-Encoding': 'gzip', 'Accept': 'application/json,*/*'})
-            with urllib.request.urlopen(req, timeout=timeout) as r:
-                b = r.read()
+            with urllib.request.urlopen(req, timeout=max(1, min(timeout, resta()))) as r:
+                partes = []
+                while True:
+                    parte = r.read(1 << 16)
+                    if not parte:
+                        break
+                    partes.append(parte)
+                    if resta() <= 0:
+                        raise TimeoutError('tempo da coleta esgotado')
+                b = b''.join(partes)
                 if r.headers.get('Content-Encoding') == 'gzip':
                     b = gzip.decompress(b)
                 return b if raw else json.loads(b.decode('utf-8'))
         except Exception as e:
             last = e
-            time.sleep(1.5 * (i + 1))
+            pausa(1.5 * (i + 1))
     raise last
 
 PT = {}
@@ -90,6 +119,7 @@ def load_states():
                        'pais': p.get('admin') or '', 'tipo': p.get('type') or p.get('type_en') or '', 'tipo_en': p.get('type_en') or '',
                        'lat': round(lat, 3), 'lng': round(lng, 3), 'tz': tz, 'postal': p.get('postal') or '',
                        'area': round(p.get('area_sqkm') or 0), 'alt': [x for x in {p.get('name'), p.get('name_en'), p.get('name_local'), p.get('woe_name'), p.get('gn_name')} if x and x != name][:3]})
+        if name == 'Federal': states[-1]['n'] = 'Distrito Federal'
         geoms.append(g)
     # correções de código de país que o Natural Earth deixa vazios
     fix = {'France': 'FR', 'Norway': 'NO', 'Kosovo': 'XK', 'Somaliland': 'SO', 'Northern Cyprus': 'CY'}
@@ -122,6 +152,47 @@ def locate(lat, lng, states, geoms, tree, maxkm=350):
 
 # ---------------------------------------------------------------- Tempo (MET Norway)
 SYM = []
+def antes(name):
+    """O que está no ar hoje (baixado antes da coleta); None se não houver."""
+    try:
+        return json.load(open(os.path.join(OUT, name), encoding='utf-8'))
+    except Exception:
+        return None
+
+def manter(fonte, velho, motivo=''):
+    """Registra que a fonte falhou e que o último valor bom continua no ar."""
+    st = STATUS.setdefault(fonte, {})
+    st['mantido'] = ((velho or {}).get('atualizado') or '')[:10] if isinstance(velho, dict) else ''
+    if motivo: st['motivo'] = str(motivo)[:80]
+    log('mantido', fonte, st['mantido'], motivo)
+
+# séries compactas: 1 caractere = 0..90, 2 caracteres = 0..8280 (o decodificador está em js/app.js)
+_CH = [chr(35 + i if i < 57 else 36 + i) for i in range(91)]
+def e1(L, passo=1):
+    return ''.join(_CH[max(0, min(90, int(round((v or 0) / passo))))] for v in L)
+def e2(L, soma=0):
+    return ''.join(_CH[n // 91] + _CH[n % 91] for n in (max(0, min(8280, int(v or 0) + soma)) for v in L))
+
+# nomes em inglês que o USGS e o EMSC usam no fim do local do tremor
+_EN = {'Japan': 'Japão', 'Alaska': 'Alasca', 'Russia': 'Rússia', 'Mexico': 'México', 'Papua New Guinea': 'Papua-Nova Guiné', 'Philippines': 'Filipinas', 'New Zealand': 'Nova Zelândia', 'Solomon Islands': 'Ilhas Salomão',
+       'Ecuador': 'Equador', 'Colombia': 'Colômbia', 'Greece': 'Grécia', 'Turkey': 'Turquia', 'Iran': 'Irã', 'Pakistan': 'Paquistão', 'Afghanistan': 'Afeganistão', 'India': 'Índia', 'Indonesia': 'Indonésia', 'Italy': 'Itália', 'Iceland': 'Islândia',
+       'Spain': 'Espanha', 'Tajikistan': 'Tajiquistão', 'Kyrgyzstan': 'Quirguistão', 'Myanmar': 'Mianmar', 'Burma (Myanmar)': 'Mianmar', 'East Timor': 'Timor-Leste', 'Timor Leste': 'Timor-Leste', 'Panama': 'Panamá', 'Nicaragua': 'Nicarágua',
+       'Dominican Republic': 'República Dominicana', 'Puerto Rico': 'Porto Rico', 'Hawaii': 'Havaí', 'California': 'Califórnia', 'CA': 'Califórnia', 'MX': 'México', 'New Caledonia': 'Nova Caledônia', 'South Africa': 'África do Sul', 'Ethiopia': 'Etiópia', 'Bolivia': 'Bolívia',
+       'Fiji region': 'região de Fiji', 'south of the Fiji Islands': 'ao sul das Ilhas Fiji', 'Fiji Islands': 'Ilhas Fiji', 'Japan region': 'região do Japão', 'Vanuatu region': 'região de Vanuatu', 'South Sandwich Islands region': 'Ilhas Sandwich do Sul', 'Kuril Islands': 'Ilhas Curilas',
+       'south of the Kermadec Islands': 'ao sul das Ilhas Kermadec', 'Kermadec Islands region': 'Ilhas Kermadec', 'Kermadec Islands, New Zealand': 'Ilhas Kermadec', 'Kermadec Islands': 'Ilhas Kermadec', 'Loyalty Islands': 'Ilhas Lealdade', 'north of Svalbard': 'ao norte de Svalbard', 'Tristan da Cunha region': 'região de Tristão da Cunha',
+       'Southwest Indian Ridge': 'Dorsal Sudoeste do Índico', 'Southeast Indian Ridge': 'Dorsal Sudeste do Índico', 'Mid-Indian Ridge': 'Dorsal Central do Índico', 'Carlsberg Ridge': 'Dorsal de Carlsberg', 'Pacific-Antarctic Ridge': 'Dorsal Pacífico-Antártica', 'Reykjanes Ridge': 'Dorsal de Reykjanes',
+       'western Indian-Antarctic Ridge': 'Dorsal Índico-Antártica ocidental', 'northern Mid-Atlantic Ridge': 'Dorsal Mesoatlântica norte', 'central Mid-Atlantic Ridge': 'Dorsal Mesoatlântica central', 'southern Mid-Atlantic Ridge': 'Dorsal Mesoatlântica sul', 'East Pacific Rise': 'Dorsal do Pacífico Leste',
+       'southern East Pacific Rise': 'Dorsal do Pacífico Leste (sul)', 'central East Pacific Rise': 'Dorsal do Pacífico Leste (centro)', 'Easter Island region': 'região da Ilha de Páscoa', 'West Chile Rise': 'Dorsal do Chile', 'Banda Sea': 'Mar de Banda', 'Molucca Sea': 'Mar das Molucas', 'Bismarck Sea': 'Mar de Bismarck',
+       'Scotia Sea': 'Mar de Scotia', 'Bouvet Island region': 'região da Ilha Bouvet', 'Azores Islands region': 'região dos Açores', 'Gulf of Alaska': 'Golfo do Alasca', 'Gulf of California': 'Golfo da Califórnia', 'Drake Passage': 'Passagem de Drake', 'Mariana Islands region': 'região das Ilhas Marianas', 'Guam region': 'região de Guam'}
+_EN_MIN = {k.lower(): v for k, v in _EN.items()}
+def lugar(place):
+    """'274 km ESE of Attu Station, Alaska' -> '274 km a leste-sudeste de Attu Station, Alasca'"""
+    p = re.sub(r'(\d+) km ([NSEW]+) of ', lambda m: f'{m.group(1)} km a {dirpt(m.group(2))} de ', place or '')
+    if p.lower() in _EN_MIN: return _EN_MIN[p.lower()]
+    ini, sep, fim = p.rpartition(', ')
+    fim = _EN.get(fim, fim).replace(' region', '')
+    return ini + sep + fim
+
 def sym_idx(code):
     if not code:
         return -1
@@ -229,33 +300,6 @@ def collect_weather(states):
     STATUS['MET Norway'] = {'ok': len(order) - fails, 'falhas': fails}
     return order, cell_of, res
 
-def collect_air(order):
-    """Qualidade do ar atual (Open-Meteo / CAMS) em grade de 2 graus, atribuída às células."""
-    grid = {}
-    for c in order:
-        k = (round(c['lat'] / 2) * 2, round(c['lng'] / 2) * 2)
-        grid.setdefault(k, []).append(c['idx'])
-    keys = list(grid)
-    out = {}
-    fails = 0
-    for i in range(0, len(keys), 100):
-        part = keys[i:i + 100]
-        lat = ','.join(str(k[0]) for k in part); lng = ','.join(str(k[1]) for k in part)
-        url = f'https://air-quality-api.open-meteo.com/v1/air-quality?latitude={lat}&longitude={lng}&current=european_aqi,us_aqi,pm2_5,pm10&timezone=GMT'
-        try:
-            js = get(url, timeout=60)
-            js = js if isinstance(js, list) else [js]
-            for k, r in zip(part, js):
-                cur = r.get('current') or {}
-                v = [cur.get('us_aqi'), cur.get('european_aqi'), cur.get('pm2_5'), cur.get('pm10')]
-                for ci in grid[k]:
-                    out[ci] = [None if x is None else round(x) for x in v]
-        except Exception as e:
-            fails += 1
-        time.sleep(0.6)
-    STATUS['Open-Meteo (ar)'] = {'ok': len(keys) - fails * 100, 'pontos': len(keys)}
-    return out
-
 # ---------------------------------------------------------------- Eventos
 REG = lambda lat, lng: ('Américas' if lng < -25 else 'Europa' if (lat > 35 and lng < 45) else 'Oriente Médio' if (12 < lat < 42 and 25 <= lng < 63) else 'África' if (lat <= 37 and lng < 52) else 'Ásia-Pacífico') if lat > -60 else 'Antártida'
 EVS = []
@@ -314,11 +358,11 @@ def quakes(states, geoms, tree, gd):
         st = states[si] if si is not None else None
         after = [q for q in day if q['id'] != f['id'] and hav(lat, lng, q['geometry']['coordinates'][1], q['geometry']['coordinates'][0]) < 150]
         place = p.get('place') or ''
-        place_pt = re.sub(r'(\d+) km ([NSEW]+) of ', lambda mm: f"{mm.group(1)} km a {dirpt(mm.group(2))} de ", place)
+        place_pt = lugar(place)
         evs = [{'data': t.strftime('%Y-%m-%d'), 'texto': f'Abalo principal M{m:.1f} a {dep:.0f} km de profundidade ({fmt_br(t)}).', 'lat': lat, 'lng': lng, 'local': place_pt}]
         for q in sorted(after, key=lambda q: q['properties']['time'])[-6:]:
             qp = q['properties']; qt = datetime.fromtimestamp(qp['time'] / 1000, timezone.utc)
-            evs.append({'data': qt.strftime('%Y-%m-%d'), 'texto': f"Tremor M{qp['mag']:.1f} nas proximidades ({fmt_br(qt)}).", 'lat': q['geometry']['coordinates'][1], 'lng': q['geometry']['coordinates'][0], 'local': qp.get('place') or ''})
+            evs.append({'data': qt.strftime('%Y-%m-%d'), 'texto': f"Tremor M{qp['mag']:.1f} nas proximidades ({fmt_br(qt)}).", 'lat': q['geometry']['coordinates'][1], 'lng': q['geometry']['coordinates'][0], 'local': lugar(qp.get('place'))})
         nums = [{'r': 'Magnitude', 'v': f'{m:.1f} {p.get("magType") or ""}'.strip()}, {'r': 'Profundidade', 'v': f'{dep:.0f} km'}]
         if p.get('felt'): nums.append({'r': 'Relatos de quem sentiu', 'v': f"{p['felt']:,}".replace(',', '.')})
         if p.get('mmi'): nums.append({'r': 'Intensidade máx. (MMI)', 'v': f"{p['mmi']:.1f}"})
@@ -332,10 +376,10 @@ def quakes(states, geoms, tree, gd):
               ('O epicentro fica no mar' + (f', a {km:.0f} km da costa mais próxima.' if km else '.') if st is None or km else '')
         fontes = [{'n': 'USGS — página do evento', 'u': p['url']}]
         if g: fontes.append({'n': 'GDACS — relatório', 'u': g['properties']['url']['report']})
-        add({'id': 'eq-' + f['id'], 'titulo': f"Terremoto M{m:.1f} — {short_place(place_pt)}", 'pais': st['pais'] if st and km == 0 else ((p.get('place') or '').split(',')[-1].strip() or (st['pais'] if st else 'Oceano')), 'categoria': 'Terremoto',
+        add({'id': 'eq-' + f['id'], 'titulo': f"Terremoto M{m:.1f} — {short_place(place_pt)}", 'pais': st['pais'] if st and km == 0 else (place_pt.split(',')[-1].strip() or (st['pais'] if st else 'Oceano')), 'categoria': 'Terremoto',
              'severidade': sev, 'tendencia': 'escalando' if len(after) >= 5 else 'estável', 'lat': lat, 'lng': lng, 'local': place_pt,
-             'resumo': resumo, 'contexto': ctx.strip(), 'atualizado': datetime.fromtimestamp(p['updated'] / 1000, timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-             'inicio': t.strftime('%Y-%m-%dT%H:%M:%SZ'), 'eventos': evs, 'numeros': nums, 'fontes': fontes, 'fonte': 'USGS',
+             'resumo': resumo, 'contexto': ctx.strip(), 'atualizado': datetime.fromtimestamp(p['updated'] / 1000, timezone.utc).astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+             'inicio': t.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'eventos': evs, 'numeros': nums, 'fontes': fontes, 'fonte': 'USGS',
              'estados': [st['id']] if st and km == 0 else [], 'paises': [st['a2']] if st else [], 'mag': m})
 
 def dirpt(d):
@@ -389,7 +433,7 @@ def gdacs(states, geoms, tree, gd):
         add({'id': f"gd-{et.lower()}-{p['eventid']}", 'titulo': title, 'pais': cn or country_of(st), 'categoria': cat, 'severidade': sev,
              'tendencia': 'escalando' if p.get('alertscore', 0) and p.get('episodealertscore', 0) and p['episodealertscore'] > p['alertscore'] else 'estável',
              'lat': lat, 'lng': lng, 'local': (st['n'] + ', ' + st['pais']) if st else (p.get('country') or ''), 'resumo': resumo, 'contexto': ctx,
-             'atualizado': (pdt(p.get('datemodified')) or NOW).strftime('%Y-%m-%dT%H:%M:%SZ'), 'inicio': f.strftime('%Y-%m-%dT%H:%M:%SZ') if f else ISO,
+             'atualizado': (pdt(p.get('datemodified')) or NOW).astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'inicio': f.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ') if f else ISO,
              'eventos': [{'data': f.strftime('%Y-%m-%d'), 'texto': 'Início do evento registrado pelo GDACS.'}] if f else [], 'numeros': nums,
              'fontes': [{'n': 'GDACS — relatório', 'u': p['url']['report']}], 'fonte': 'GDACS', 'nome': name,
              'estados': [st['id']] if st and km == 0 and et != 'TC' else [], 'paises': countries or ([st['a2']] if st else [])})
@@ -441,7 +485,7 @@ def eonet(states, geoms, tree):
         add({'id': ev['id'], 'titulo': title, 'pais': country_of(st), 'categoria': cat, 'severidade': sev, 'lat': lat, 'lng': lng,
              'local': (st['n'] + ', ' + st['pais']) if st else (ev.get('description') or 'Oceano'), 'resumo': resumo,
              'contexto': f"Primeiro registro em {f.strftime('%d/%m/%Y') if f else '?'}; o EONET agrega satélites e agências como fontes primárias.",
-             'atualizado': (pdt(last['date']) or NOW).strftime('%Y-%m-%dT%H:%M:%SZ'), 'inicio': f.strftime('%Y-%m-%dT%H:%M:%SZ') if f else ISO,
+             'atualizado': (pdt(last['date']) or NOW).astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'inicio': f.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ') if f else ISO,
              'eventos': evs, 'arcos': arcs[-30:], 'numeros': nums, 'fontes': fontes, 'fonte': 'NASA EONET',
              'estados': [st['id']] if st and km == 0 else [], 'paises': [st['a2']] if st else []})
         n += 1
@@ -497,7 +541,7 @@ def inmet(states):
             add({'id': f"inmet-{a['id_aviso']}-{a.get('id_sequencia','1')}", 'titulo': f"{a.get('descricao')} — aviso INMET", 'pais': 'Brasil', 'categoria': 'Alerta meteorológico',
                  'severidade': sev, 'lat': lat, 'lng': lng, 'local': ', '.join(s['n'] for s in ests[:6]) + ('…' if len(ests) > 6 else ''),
                  'resumo': f"{a.get('severidade')} ({a.get('descricao')}) para {nm} municípios em {len(ests)} estado{'s' if len(ests) != 1 else ''}." + (f" {riscos[:220]}" if riscos else ''),
-                 'contexto': (f"Recomendações do INMET: {instr[:600]}" if instr else ''), 'atualizado': (pdt(a.get('updated_at')) or NOW).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                 'contexto': (f"Recomendações do INMET: {instr[:600]}" if instr else ''), 'atualizado': (pdt(a.get('updated_at')) or NOW).astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
                  'inicio': ini.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ') if ini else ISO, 'fim': fim.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ') if fim else '',
                  'eventos': evs, 'numeros': [{'r': 'Municípios', 'v': str(nm)}, {'r': 'Estados', 'v': str(len(ests))}, {'r': 'Nível', 'v': a.get('severidade') or ''}],
                  'fontes': [{'n': 'INMET — Alert-AS', 'u': f"https://alertas2.inmet.gov.br/{a['id_aviso']}"}], 'fonte': 'INMET', 'cor': a.get('aviso_cor'),
@@ -555,8 +599,8 @@ def nws(states):
         add({'id': 'nws-' + norm(ev).replace(' ', '-') + '-' + pc.lower(), 'titulo': f"{pt} — {s['n']}", 'pais': 'Estados Unidos', 'categoria': 'Alerta meteorológico',
              'severidade': g['sev'], 'lat': s['lat'], 'lng': s['lng'], 'local': f"{len(g['areas'])} zona(s) em {s['n']}",
              'resumo': f"{len(g['items'])} alerta(s) “{ev}” do Serviço Nacional de Meteorologia dos EUA em {s['n']}." + (f" Válido até {fmt_br(g['ends'])}." if g['ends'] else ''),
-             'contexto': f"Texto oficial (inglês): {desc}" if desc else '', 'atualizado': (pdt(p0.get('sent')) or NOW).strftime('%Y-%m-%dT%H:%M:%SZ'),
-             'inicio': (g['onset'] or NOW).strftime('%Y-%m-%dT%H:%M:%SZ'), 'fim': g['ends'].strftime('%Y-%m-%dT%H:%M:%SZ') if g['ends'] else '',
+             'contexto': f"Texto oficial (inglês): {desc}" if desc else '', 'atualizado': (pdt(p0.get('sent')) or NOW).astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+             'inicio': (g['onset'] or NOW).astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'fim': g['ends'].astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ') if g['ends'] else '',
              'eventos': [{'data': (g['onset'] or NOW).strftime('%Y-%m-%d'), 'texto': f"Zonas: {', '.join(sorted(g['areas'])[:14])}{'…' if len(g['areas']) > 14 else ''}."}],
              'numeros': [{'r': 'Alertas', 'v': str(len(g['items']))}, {'r': 'Zonas', 'v': str(len(g['areas']))}, {'r': 'Gravidade NWS', 'v': p0.get('severity') or ''}],
              'atores': sorted(g['sender']), 'fontes': [{'n': 'NWS — alertas ativos em ' + s['n'], 'u': f"https://alerts.weather.gov/search?area={pc}"}], 'fonte': 'NWS',
@@ -638,7 +682,7 @@ def meteoalarm(states):
              'severidade': g['sev'], 'lat': lat, 'lng': lng, 'local': ', '.join(sorted(g['areas'])[:5]) + ('…' if len(g['areas']) > 5 else ''),
              'resumo': f"{g['n']} aviso(s) de {typ.lower()} em {len(g['areas'])} área(s), nível máximo {lvl}, emitidos por {g['sender']}." + (f" Até {fmt_br(g['ends'])}." if g['ends'] else ''),
              'contexto': ('Texto oficial: ' + re.sub(r'\s+', ' ', g['desc'])[:420]) if g['desc'] else '', 'atualizado': ISO,
-             'inicio': (g['onset'] or NOW).strftime('%Y-%m-%dT%H:%M:%SZ'), 'fim': g['ends'].strftime('%Y-%m-%dT%H:%M:%SZ') if g['ends'] else '',
+             'inicio': (g['onset'] or NOW).astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'fim': g['ends'].astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ') if g['ends'] else '',
              'eventos': [{'data': (g['onset'] or NOW).strftime('%Y-%m-%d'), 'texto': 'Áreas: ' + ', '.join(sorted(g['areas'])[:16]) + ('…' if len(g['areas']) > 16 else '') + '.'}] +
                         [{'data': (g['onset'] or NOW).strftime('%Y-%m-%d'), 'texto': f'Aviso cobre {s["n"]}.', 'lat': s['lat'], 'lng': s['lng'], 'local': s['n']} for s in sts[:10]],
              'numeros': [{'r': 'Avisos', 'v': str(g['n'])}, {'r': 'Áreas', 'v': str(len(g['areas']))}, {'r': 'Nível', 'v': lvl.capitalize()}],
@@ -661,7 +705,8 @@ def space():
                 series.append([r[0], float(r[1])])
         out['kp'] = series[-56:]
         k1 = get('https://services.swpc.noaa.gov/json/planetary_k_index_1m.json')
-        out['kpAgora'] = k1[-1].get('estimated_kp') if k1 else None
+        # a estimativa por minuto recomeça baixa a cada janela de 3 h: vale o maior entre ela e a última janela fechada
+        out['kpAgora'] = max(k1[-1].get('estimated_kp') or 0, series[-1][1]) if k1 and series else None
     except Exception as e:
         out['kpErro'] = str(e)[:60]
     for key, url in (('vento', 'https://services.swpc.noaa.gov/products/summary/solar-wind-speed.json'), ('campo', 'https://services.swpc.noaa.gov/products/summary/solar-wind-mag-field.json'),
@@ -685,120 +730,9 @@ def space():
     return out
 
 # ---------------------------------------------------------------- sistemas (fenômenos e órgãos)
-FEN = [
- {'id': 'el-nino', 'sigla': 'EL NIÑO', 'nome': 'El Niño 2026–2027', 'tipo': 'Fenômeno climático', 'lat': -2, 'lng': -125, 'local': 'Pacífico Equatorial (região Niño 3.4)', 'prio': 1,
-  'resumo': 'El Niño forte e ainda em intensificação: índice Niño-3.4 em +2,5 °C e anomalias acima de 4 °C no Pacífico leste (NOAA/CPC, 12 nov 2026).',
-  'papel': 'Probabilidade acima de 79% de El Niño forte a muito forte até jan–mar 2027 e cerca de 60% de chance de evento histórico em out–dez e nov–jan. No Brasil, o Painel El Niño (INMET e órgãos federais) indica chuva acima da normal no Sul e em partes do Sudeste e Centro-Oeste, e abaixo da normal em grande parte do Norte e em áreas do Nordeste entre nov/2026 e jan/2027.',
-  'eventos': [{'data': '2026-06-11', 'texto': 'NOAA declara condições de El Niño no Pacífico Equatorial.'}, {'data': '2026-10-08', 'texto': 'Boletim do CPC: Niño-3.4 em +2,1 °C; evento forte a muito forte provável.'},
-              {'data': '2026-10-30', 'texto': 'Painel El Niño nº 5 (INMET): agravamento da seca no Norte e Nordeste e risco de cheias no Sul.'}, {'data': '2026-11-12', 'texto': 'CPC: Niño-3.4 em +2,5 °C, anomalias acima de 4 °C no leste do Pacífico.'}],
-  'fontes': [{'n': 'NOAA CPC — discussão ENSO (nov/2026)', 'u': 'https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_disc_nov2026/ensodisc.shtml'}, {'n': 'INMET — Painel El Niño, boletim de outubro', 'u': 'https://portal.inmet.gov.br/noticias/painel-el-nino-boletim-de-outubro-e-divulgado'}],
-  'liga': {'cat': ['Seca', 'Inundação'], 'a2': ['BR', 'PE', 'EC', 'ID', 'AU', 'AR', 'UY', 'PH', 'PG']}},
- {'id': 'seca-norte-nordeste', 'sigla': 'SECA BR', 'nome': 'Seca no Norte e Nordeste do Brasil', 'tipo': 'Fenômeno climático', 'lat': -6.5, 'lng': -45, 'local': 'Norte e Nordeste do Brasil', 'prio': 1,
-  'resumo': 'O Nordeste registra a situação de seca mais grave do país e, no Norte, a área com seca grave dobrou de 4% para 8% entre agosto e setembro de 2026 (Painel El Niño nº 5).',
-  'papel': 'O El Niño tende a reduzir as chuvas no norte das regiões Norte e Nordeste no verão e no outono de 2027, com risco de rios em níveis baixos e incêndios de vegetação, segundo Cemaden e INMET.',
-  'eventos': [{'data': '2026-09-30', 'texto': 'Monitor de Secas: seca grave (S2) em 8% da área do Norte.'}, {'data': '2026-10-30', 'texto': 'Painel El Niño nº 5 aponta agravamento da estiagem no Norte e Nordeste.'}],
-  'fontes': [{'n': 'INMET — Painel El Niño nº 5 (PDF)', 'u': 'https://portal.inmet.gov.br/uploads/notastecnicas/Painel-El-Ni%C3%B1o-5-edi%C3%A7%C3%A3o1.pdf'}, {'n': 'Monitor de Secas (ANA)', 'u': 'https://monitordesecas.ana.gov.br'}],
-  'liga': {'fonte': ['INMET'], 'txt': ['Baixa Umidade', 'Seca', 'Incêndio']}},
- {'id': 'furacoes-atlantico-2026', 'sigla': 'ATL 2026', 'nome': 'Temporada de furacões do Atlântico 2026', 'tipo': 'Indicador climático', 'lat': 24, 'lng': -58, 'local': 'Atlântico Norte', 'prio': 2,
-  'resumo': 'Temporada muito fraca: 10 tempestades nomeadas e um único furacão, Isaias, em outubro; termina oficialmente em 30 de novembro.',
-  'papel': 'A energia ciclônica acumulada (ACE) era de 19,7 em 4 de novembro, cerca de 83% abaixo da média; o El Niño aumentou o cisalhamento do vento e inibiu a formação de furacões.',
-  'eventos': [{'data': '2026-10-06', 'texto': 'Isaias se forma; único furacão da temporada, com ventos máximos de 105 nós.'}, {'data': '2026-11-04', 'texto': 'ACE de 19,7, entre as menores da era moderna.'}, {'data': '2026-11-30', 'texto': 'Fim oficial da temporada.'}],
-  'fontes': [{'n': 'NOAA NHC — resumo da temporada', 'u': 'https://www.nhc.noaa.gov/data/tcr/'}, {'n': 'FOX10 — temporada entre as menos ativas', 'u': 'https://www.fox10tv.com/2026/11/04/2026-atlantic-hurricane-season-among-least-active-when-measured-by-ace/'}],
-  'liga': {'cat': ['Ciclone tropical', 'Tempestade severa'], 'box': [0, 60, -100, -10]}},
- {'id': 'ozonio-antartico', 'sigla': 'O₃', 'nome': 'Buraco na camada de ozônio (Antártida)', 'tipo': 'Indicador climático', 'lat': -82, 'lng': 20, 'local': 'Estratosfera sobre a Antártida', 'prio': 2,
-  'resumo': 'O buraco de 2026 foi o 7º maior em 48 anos de medições: média de 25 milhões de km² entre 7 de setembro e 13 de outubro (NASA/NOAA).',
-  'papel': 'O máximo diário, 27,1 milhões de km², ocorreu em 18 de setembro, impulsionado por um vórtice polar incomumente forte. A camada segue no caminho da recuperação até o fim do século graças ao Protocolo de Montreal.',
-  'eventos': [{'data': '2026-09-18', 'texto': 'Maior extensão do ano: 27,1 milhões de km².'}, {'data': '2026-11-04', 'texto': 'NASA e NOAA classificam o buraco como o 7º maior desde 1979.'}],
-  'fontes': [{'n': 'NASA — 2026 Ozone Hole', 'u': 'https://science.nasa.gov/earth/2026-ozone-hole/'}, {'n': 'NASA Ozone Watch', 'u': 'https://ozonewatch.gsfc.nasa.gov/meteorology/'}], 'liga': {}},
- {'id': 'gelo-artico', 'sigla': 'GELO N', 'nome': 'Gelo marinho do Ártico', 'tipo': 'Indicador climático', 'lat': 84, 'lng': -30, 'local': 'Oceano Ártico', 'prio': 2,
-  'resumo': 'Mínimo anual de 4,60 milhões de km² em 12 de setembro de 2026, empatado como o 10º menor em 48 anos de satélite (NASA/NSIDC).',
-  'papel': 'Em outubro, a extensão média foi de 7,1 milhões de km², 8,5% abaixo da média de 1991–2020 (Copernicus). O máximo de inverno de 2026 empatou com 2025 como o menor da era de satélites.',
-  'eventos': [{'data': '2026-03-15', 'texto': 'Máximo de inverno: 14,29 milhões de km², empatado como recorde de baixa.'}, {'data': '2026-09-12', 'texto': 'Mínimo anual: 4,60 milhões de km².'}, {'data': '2026-10-31', 'texto': 'Outubro termina 8,5% abaixo da média.'}],
-  'fontes': [{'n': 'NASA — Arctic sea ice 2026 minimum', 'u': 'https://science.nasa.gov/science-research/earth-science/climate-science/sea-ice/arctic-sea-ice-2026-min/'}, {'n': 'Copernicus — gelo marinho, out/2026', 'u': 'https://climate.copernicus.eu/sea-ice-cover-october-2026'}],
-  'liga': {'cat': ['Gelo marinho / iceberg'], 'box': [50, 90, -180, 180]}},
- {'id': 'gelo-antartico', 'sigla': 'GELO S', 'nome': 'Gelo marinho da Antártida', 'tipo': 'Indicador climático', 'lat': -66, 'lng': -40, 'local': 'Oceano Austral', 'prio': 2,
-  'resumo': 'Pico de inverno de 17,59 milhões de km² em 14 de setembro de 2026, o terceiro menor já registrado (dados provisórios do NSIDC).',
-  'papel': 'A sequência de máximos baixos desde 2023 indica uma mudança no comportamento do gelo antártico, antes relativamente estável.',
-  'eventos': [{'data': '2026-09-14', 'texto': 'Máximo anual: 17,59 milhões de km² (3º menor).'}],
-  'fontes': [{'n': 'Carbon Brief — Antarctic third-lowest peak', 'u': 'https://www.carbonbrief.org/concerning-low-sea-ice-persists-as-antarctic-hits-third-lowest-winter-peak'}],
-  'liga': {'cat': ['Gelo marinho / iceberg'], 'box': [-90, -50, -180, 180]}},
-]
-ORG = [
- {'id': 'omm', 'sigla': 'OMM', 'nome': 'Organização Meteorológica Mundial', 'tipo': 'Organização internacional', 'lat': 46.2228, 'lng': 6.1376, 'local': 'Genebra, Suíça', 'prio': 1,
-  'resumo': 'Agência da ONU para tempo, clima e água. Atualização de 2026: média global de jan–set 1,47 °C acima do nível pré-industrial; 2026 ficará entre os quatro anos mais quentes.',
-  'papel': 'Coordena os serviços meteorológicos nacionais e os centros regionais de ciclones; o relatório final do Estado do Clima 2026 sai em março de 2027.',
-  'eventos': [{'data': '2026-11-09', 'texto': 'Estado do Clima 2026 apresentado na COP31, em Antália: nível do mar e calor oceânico em recorde.'}],
-  'fontes': [{'n': 'OMM — State of the Climate Update COP31', 'u': 'https://wmo.int/resources/publication-series/state-of-climate-update-cop/state-of-climate-update-cop31'}], 'liga': {'sev': 4}},
- {'id': 'inmet', 'sigla': 'INMET', 'nome': 'Instituto Nacional de Meteorologia', 'tipo': 'Serviço meteorológico', 'lat': -15.789, 'lng': -47.925, 'local': 'Brasília, Brasil', 'prio': 1,
-  'resumo': 'Serviço meteorológico oficial do Brasil; emite os avisos de tempo severo (Alert-AS) por município.', 'papel': 'Avisos amarelo (perigo potencial), laranja (perigo) e vermelho (grande perigo); coordena o Painel El Niño com outros órgãos federais.',
-  'fontes': [{'n': 'INMET — Alert-AS', 'u': 'https://alertas2.inmet.gov.br/'}], 'liga': {'fonte': ['INMET']}},
- {'id': 'cemaden', 'sigla': 'CEMADEN', 'nome': 'Centro Nacional de Monitoramento e Alertas de Desastres Naturais', 'tipo': 'Defesa civil', 'lat': -23.157, 'lng': -45.791, 'local': 'São José dos Campos, Brasil', 'prio': 2,
-  'resumo': 'Monitora riscos de deslizamentos, enxurradas e secas em mais de mil municípios brasileiros e alerta a Defesa Civil.', 'papel': 'Integra o Painel El Niño e publica notas técnicas sobre impactos de secas e chuvas extremas.',
-  'fontes': [{'n': 'Cemaden', 'u': 'https://www.gov.br/cemaden/pt-br'}], 'liga': {'a2': ['BR'], 'sevmin': 2}},
- {'id': 'cptec', 'sigla': 'CPTEC', 'nome': 'Centro de Previsão de Tempo e Estudos Climáticos (INPE)', 'tipo': 'Serviço meteorológico', 'lat': -22.68, 'lng': -45.0, 'local': 'Cachoeira Paulista, Brasil', 'prio': 3,
-  'resumo': 'Centro de modelagem numérica e previsão climática do INPE.', 'papel': 'Produz previsões sazonais e monitoramento de queimadas por satélite para a América do Sul.',
-  'fontes': [{'n': 'CPTEC/INPE', 'u': 'https://www.cptec.inpe.br/'}], 'liga': {'a2': ['BR'], 'cat': ['Incêndio florestal', 'Seca']}},
- {'id': 'nws', 'sigla': 'NWS', 'nome': 'Serviço Nacional de Meteorologia dos EUA (NOAA)', 'tipo': 'Serviço meteorológico', 'lat': 38.992, 'lng': -77.031, 'local': 'Silver Spring, EUA', 'prio': 1,
-  'resumo': 'Emite avisos e vigilâncias de tempo severo para os 50 estados e territórios norte-americanos.', 'papel': 'Alertas “Warning” indicam perigo em curso; “Watch”, condições favoráveis; “Advisory”, transtornos menores.',
-  'fontes': [{'n': 'weather.gov — alertas', 'u': 'https://alerts.weather.gov/'}], 'liga': {'fonte': ['NWS']}},
- {'id': 'nhc', 'sigla': 'NHC', 'nome': 'Centro Nacional de Furacões', 'tipo': 'Centro de ciclones', 'lat': 25.754, 'lng': -80.384, 'local': 'Miami, EUA', 'prio': 2,
-  'resumo': 'Centro meteorológico regional da OMM para ciclones no Atlântico Norte e no Pacífico Nordeste.', 'papel': 'Nomeia e acompanha ciclones, emite trajetórias e cones de previsão.',
-  'fontes': [{'n': 'NHC', 'u': 'https://www.nhc.noaa.gov/'}], 'liga': {'cat': ['Ciclone tropical', 'Tempestade severa'], 'box': [0, 60, -180, -10]}},
- {'id': 'jtwc', 'sigla': 'JTWC', 'nome': 'Centro Conjunto de Alerta de Tufões', 'tipo': 'Centro de ciclones', 'lat': 21.35, 'lng': -157.95, 'local': 'Pearl Harbor, Havaí', 'prio': 3,
-  'resumo': 'Acompanha ciclones no Pacífico Oeste, Índico e Hemisfério Sul.', 'papel': 'Emite avisos de tufões e ciclones para forças e governos aliados.',
-  'fontes': [{'n': 'JTWC', 'u': 'https://www.metoc.navy.mil/jtwc/jtwc.html'}], 'liga': {'cat': ['Ciclone tropical', 'Tempestade severa'], 'box': [-60, 60, 30, 180]}},
- {'id': 'jma', 'sigla': 'JMA', 'nome': 'Agência Meteorológica do Japão', 'tipo': 'Serviço meteorológico', 'lat': 35.69, 'lng': 139.75, 'local': 'Tóquio, Japão', 'prio': 2,
-  'resumo': 'Centro regional da OMM para tufões no Pacífico Noroeste e autoridade japonesa para terremotos e tsunamis.', 'papel': 'Nomeia os tufões do Pacífico Oeste e opera o sistema de alerta sísmico antecipado.',
-  'fontes': [{'n': 'JMA', 'u': 'https://www.jma.go.jp/jma/indexe.html'}], 'liga': {'a2': ['JP'], 'cat2': ['Ciclone tropical'], 'box': [0, 60, 100, 180]}},
- {'id': 'imd', 'sigla': 'IMD', 'nome': 'Departamento Meteorológico da Índia', 'tipo': 'Centro de ciclones', 'lat': 28.59, 'lng': 77.22, 'local': 'Nova Délhi, Índia', 'prio': 3,
-  'resumo': 'Centro regional da OMM para ciclones no norte do Índico (golfo de Bengala e mar Arábico).', 'papel': 'Previsão de monções, ondas de calor e ciclones no sul da Ásia.',
-  'fontes': [{'n': 'IMD', 'u': 'https://mausam.imd.gov.in/'}], 'liga': {'a2': ['IN', 'BD', 'LK', 'MM', 'PK'], 'box2': [0, 30, 45, 100]}},
- {'id': 'meteo-france-reuniao', 'sigla': 'RSMC RE', 'nome': 'Météo-France — Centro de Ciclones de La Réunion', 'tipo': 'Centro de ciclones', 'lat': -20.9, 'lng': 55.53, 'local': 'Saint-Denis, La Réunion', 'prio': 3,
-  'resumo': 'Centro regional da OMM para ciclones no sudoeste do Índico (Madagascar, Moçambique, Mascarenhas).', 'papel': 'A temporada de ciclones da região vai de novembro a abril.',
-  'fontes': [{'n': 'Météo-France La Réunion', 'u': 'https://meteofrance.re/fr/cyclone'}], 'liga': {'box': [-40, 0, 30, 90], 'cat': ['Ciclone tropical', 'Tempestade severa']}},
- {'id': 'bom', 'sigla': 'BoM', 'nome': 'Bureau of Meteorology', 'tipo': 'Serviço meteorológico', 'lat': -37.81, 'lng': 144.97, 'local': 'Melbourne, Austrália', 'prio': 3,
-  'resumo': 'Serviço meteorológico australiano; acompanha incêndios, ciclones e o ENSO.', 'papel': 'Emite avisos de incêndio e de ciclones para a Austrália e o Pacífico Sul.',
-  'fontes': [{'n': 'BoM', 'u': 'https://www.bom.gov.au/'}], 'liga': {'a2': ['AU']}},
- {'id': 'ecmwf', 'sigla': 'ECMWF', 'nome': 'Centro Europeu de Previsões Meteorológicas a Médio Prazo / Copernicus', 'tipo': 'Organização internacional', 'lat': 51.42, 'lng': -0.95, 'local': 'Reading, Reino Unido', 'prio': 2,
-  'resumo': 'Opera o modelo global de referência e o serviço climático Copernicus (C3S), com boletins mensais de temperatura e gelo marinho.', 'papel': 'Os dados do ECMWF alimentam boa parte das previsões de 9 dias exibidas aqui, via MET Norway.',
-  'fontes': [{'n': 'Copernicus Climate Change Service', 'u': 'https://climate.copernicus.eu/'}], 'liga': {'sev': 4}},
- {'id': 'meteoalarm', 'sigla': 'MeteoAlarm', 'nome': 'MeteoAlarm (EUMETNET)', 'tipo': 'Serviço meteorológico', 'lat': 50.85, 'lng': 4.35, 'local': 'Bruxelas, Bélgica', 'prio': 2,
-  'resumo': 'Reúne os avisos oficiais de tempo severo de 38 serviços meteorológicos europeus num só padrão de cores.', 'papel': 'Amarelo: potencialmente perigoso; laranja: perigoso; vermelho: muito perigoso.',
-  'fontes': [{'n': 'MeteoAlarm', 'u': 'https://meteoalarm.org/'}], 'liga': {'fonte': ['MeteoAlarm']}},
- {'id': 'usgs', 'sigla': 'USGS', 'nome': 'Serviço Geológico dos EUA — Centro Nacional de Informação Sísmica', 'tipo': 'Monitoramento sísmico', 'lat': 39.75, 'lng': -105.22, 'local': 'Golden, Colorado, EUA', 'prio': 1,
-  'resumo': 'Detecta e publica terremotos do mundo inteiro em minutos, com estimativas de impacto (PAGER).', 'papel': 'Fonte dos sismos M4,5+ desta semana e dos significativos do mês.',
-  'fontes': [{'n': 'USGS Earthquake Hazards', 'u': 'https://earthquake.usgs.gov/earthquakes/map/'}], 'liga': {'cat': ['Terremoto']}},
- {'id': 'ptwc', 'sigla': 'PTWC', 'nome': 'Centro de Alerta de Tsunamis do Pacífico', 'tipo': 'Monitoramento sísmico', 'lat': 21.32, 'lng': -158.0, 'local': 'Ewa Beach, Havaí', 'prio': 3,
-  'resumo': 'Avalia o potencial de tsunami de grandes terremotos no Pacífico e no Caribe.', 'papel': 'Emite boletins de ameaça de tsunami para governos da bacia do Pacífico.',
-  'fontes': [{'n': 'tsunami.gov', 'u': 'https://www.tsunami.gov/'}], 'liga': {'cat': ['Terremoto'], 'magmin': 6.5}},
- {'id': 'gvp', 'sigla': 'GVP', 'nome': 'Programa Global de Vulcanismo (Smithsonian)', 'tipo': 'Vulcanologia', 'lat': 38.891, 'lng': -77.026, 'local': 'Washington, EUA', 'prio': 2,
-  'resumo': 'Catálogo de referência dos vulcões ativos do Holoceno e do relatório semanal de atividade vulcânica (com o USGS).', 'papel': 'Consolida boletins dos observatórios vulcânicos nacionais.',
-  'fontes': [{'n': 'Smithsonian GVP — relatório semanal', 'u': 'https://volcano.si.edu/reports_weekly.cfm'}], 'liga': {'cat': ['Vulcão']}},
- {'id': 'eonet', 'sigla': 'EONET', 'nome': 'NASA — Observatório de Eventos Naturais da Terra', 'tipo': 'Organização internacional', 'lat': 38.99, 'lng': -76.85, 'local': 'Goddard, Greenbelt, EUA', 'prio': 3,
-  'resumo': 'Agrega incêndios, tempestades, vulcões e icebergs observados por satélite.', 'papel': 'Fonte de trajetórias de tempestades e de icebergs neste globo.',
-  'fontes': [{'n': 'NASA EONET', 'u': 'https://eonet.gsfc.nasa.gov/'}], 'liga': {'fonte': ['NASA EONET']}},
- {'id': 'gdacs', 'sigla': 'GDACS', 'nome': 'Sistema Global de Alerta e Coordenação de Desastres', 'tipo': 'Organização internacional', 'lat': 45.81, 'lng': 8.61, 'local': 'JRC, Ispra, Itália', 'prio': 2,
-  'resumo': 'Parceria ONU–Comissão Europeia que classifica desastres em verde, laranja e vermelho segundo o impacto humanitário esperado.', 'papel': 'Fonte dos ciclones, inundações, secas e incêndios monitorados.',
-  'fontes': [{'n': 'GDACS', 'u': 'https://www.gdacs.org/'}], 'liga': {'fonte': ['GDACS']}},
- {'id': 'swpc', 'sigla': 'SWPC', 'nome': 'Centro de Previsão do Clima Espacial (NOAA)', 'tipo': 'Clima espacial', 'lat': 39.99, 'lng': -105.26, 'local': 'Boulder, EUA', 'prio': 2,
-  'resumo': 'Monitora o Sol, o vento solar e as tempestades geomagnéticas que produzem auroras e afetam satélites, GPS e redes elétricas.', 'papel': 'Fonte do índice Kp, das escalas R/S/G e da previsão de auroras exibida no globo.',
-  'fontes': [{'n': 'NOAA SWPC', 'u': 'https://www.swpc.noaa.gov/'}], 'liga': {}},
- {'id': 'portwatch', 'sigla': 'PortWatch', 'nome': 'IMF PortWatch — tráfego marítimo por satélite (AIS)', 'tipo': 'Navegação', 'lat': 38.899, 'lng': -77.044, 'local': 'FMI, Washington, EUA', 'prio': 2,
-  'resumo': 'Conta diariamente os navios que cruzam os principais estreitos e canais do mundo a partir de sinais AIS captados por satélite.', 'papel': 'Fonte do fluxo de navios (petroleiros, porta-contêineres, graneleiros) nas passagens marítimas exibidas no globo.',
-  'fontes': [{'n': 'IMF PortWatch', 'u': 'https://portwatch.imf.org/'}], 'liga': {}},
- {'id': 'glofas', 'sigla': 'GloFAS', 'nome': 'Sistema Global de Alerta de Cheias (Copernicus)', 'tipo': 'Hidrologia', 'lat': 45.81, 'lng': 8.63, 'local': 'JRC/ECMWF, Ispra, Itália', 'prio': 2,
-  'resumo': 'Modelo hidrológico global que estima a vazão diária dos rios e prevê cheias até 30 dias à frente.', 'papel': 'Fonte das vazões dos 50 grandes rios monitorados (via Open-Meteo Flood API).',
-  'fontes': [{'n': 'GloFAS', 'u': 'https://global-flood.emergency.copernicus.eu/'}], 'liga': {}},
- {'id': 'cmems', 'sigla': 'CMEMS', 'nome': 'Copernicus Marine — correntes, ondas e temperatura do mar', 'tipo': 'Oceanografia', 'lat': 43.6, 'lng': 1.44, 'local': 'Mercator Ocean, Toulouse, França', 'prio': 2,
-  'resumo': 'Análises e previsões oceânicas globais: correntes de superfície, temperatura da superfície do mar e ondas.', 'papel': 'Fonte das correntes oceânicas e da temperatura do mar (via Open-Meteo Marine).',
-  'fontes': [{'n': 'Copernicus Marine Service', 'u': 'https://marine.copernicus.eu/'}], 'liga': {}},
- {'id': 'cneos', 'sigla': 'CNEOS', 'nome': 'NASA/JPL — Centro de Estudos de Objetos Próximos da Terra', 'tipo': 'Astronomia', 'lat': 34.2, 'lng': -118.17, 'local': 'Pasadena, EUA', 'prio': 2,
-  'resumo': 'Calcula órbitas e aproximações de asteroides e cometas e registra bólidos (meteoros muito brilhantes) detectados por sensores do governo dos EUA.', 'papel': 'Fonte das aproximações de asteroides dos próximos 60 dias e dos bólidos do último ano.',
-  'fontes': [{'n': 'CNEOS — aproximações', 'u': 'https://cneos.jpl.nasa.gov/ca/'}, {'n': 'CNEOS — bólidos', 'u': 'https://cneos.jpl.nasa.gov/fireballs/'}], 'liga': {}},
- {'id': 'smn-ar', 'sigla': 'SMN', 'nome': 'Servicio Meteorológico Nacional (Argentina)', 'tipo': 'Serviço meteorológico', 'lat': -34.58, 'lng': -58.48, 'local': 'Buenos Aires, Argentina', 'prio': 3,
-  'resumo': 'Serviço meteorológico argentino; emite alertas por província.', 'papel': 'Avisos de tempestades, ondas de calor e Zonda.',
-  'fontes': [{'n': 'SMN Argentina — alertas', 'u': 'https://www.smn.gob.ar/alertas'}], 'liga': {'a2': ['AR']}},
-]
+# Os textos ficam em conteudo/sistemas.json: a rotina diária revisa fatos e fontes ali, sem mexer no código.
+BASE = json.load(open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'conteudo', 'sistemas.json'), encoding='utf-8'))
+FEN, ORG = BASE['fen'], BASE['org']
 
 def _inbox(b, v):
     return b[0] <= v['lat'] <= b[1] and b[2] <= v['lng'] <= b[3]
@@ -836,13 +770,12 @@ def link_systems(sp):
         r.setdefault('eventos', []); r.setdefault('presencas', [])
         if e['id'] == 'swpc' and sp.get('kp'):
             kpn = sp.get('kpAgora') or sp['kp'][-1][1]
-            r['resumo'] = f"Índice Kp estimado agora: {kpn:.1f}. " + r['resumo']
+            r['resumo'] = f"Índice Kp na coleta de {(NOW - timedelta(hours=3)).strftime('%d/%m')}: {str(round(kpn, 1)).replace('.', ',')}. " + r['resumo']
         out.append(r)
     return out
 
 # ---------------------------------------------------------------- águas: oceanos, rios e navegação
-SLOW = ('--tudo' in sys.argv) or (NOW.hour % 6 == 0) or os.environ.get('COLETA_COMPLETA') == '1'
-PUBLICAR = ['agora.json', 'previsao.json', 'eventos.json', 'sistemas.json', 'espaco.json', 'ceu.json', 'mar_vento.json', 'navegacao.json', 'meta.json']
+PUBLICAR = ['agora.json', 'eventos.json', 'sistemas.json', 'espaco.json', 'meta.json']
 
 def ocean_points():
     from shapely.geometry import shape, Point
@@ -866,7 +799,7 @@ def collect_sea_wind(pts):
         js = get(f'https://api.met.no/weatherapi/locationforecast/2.0/compact?lat={la:.2f}&lon={ln:.2f}', tries=2, timeout=40)
         ts = js['properties']['timeseries']
         start = NOW.replace(minute=0, second=0, microsecond=0) - timedelta(hours=1)
-        rows = [e for e in ts if datetime.strptime(e['time'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc) >= start][:24]
+        rows = [e for e in ts if datetime.strptime(e['time'], '%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc) >= start][:49]
         ser = [[round(r['data']['instant']['details'].get('wind_speed', 0) * 10), round(r['data']['instant']['details'].get('wind_from_direction', 0)),
                 round(r['data']['instant']['details'].get('air_temperature', 0) * 10)] for r in rows]
         p = rows[0]['data']['instant']['details'].get('air_pressure_at_sea_level') if rows else None
@@ -884,11 +817,11 @@ def collect_sea_wind(pts):
 
 def collect_marine(pts):
     """Correntes oceânicas, ondas e temperatura da superfície do mar (Open-Meteo Marine / Copernicus)."""
-    res = [None] * len(pts); fails = 0
+    res = [None] * len(pts); fails = 0; tide = [None] * len(pts); t0 = None
     for i in range(0, len(pts), 100):
         part = pts[i:i + 100]
         url = ('https://marine-api.open-meteo.com/v1/marine?latitude=' + ','.join(str(p[0]) for p in part) + '&longitude=' + ','.join(str(p[1]) for p in part) +
-               '&current=wave_height,wave_direction,wave_period,ocean_current_velocity,ocean_current_direction,sea_surface_temperature,swell_wave_height&timezone=GMT')
+               '&current=wave_height,wave_direction,wave_period,ocean_current_velocity,ocean_current_direction,sea_surface_temperature,swell_wave_height&hourly=sea_level_height_msl&forecast_days=3&timezone=GMT')
         try:
             js = get(url, timeout=90); js = js if isinstance(js, list) else [js]
             for j, r in enumerate(js):
@@ -896,11 +829,16 @@ def collect_marine(pts):
                 v = [c.get('ocean_current_velocity'), c.get('ocean_current_direction'), c.get('wave_height'), c.get('wave_direction'), c.get('wave_period'), c.get('sea_surface_temperature'), c.get('swell_wave_height')]
                 if any(x is not None for x in v):
                     res[i + j] = [None if x is None else round(x, 2) for x in v]
+                hh = r.get('hourly') or {}
+                sl = hh.get('sea_level_height_msl') or []
+                if sl and any(x is not None for x in sl):
+                    t0 = t0 or (hh.get('time') or [None])[0]
+                    tide[i + j] = [None if x is None else round(x * 100) for x in sl[:72]]
         except Exception:
             fails += 1
-        time.sleep(0.8)
-    STATUS['Open-Meteo Marine'] = {'ok': sum(1 for r in res if r), 'lotes_falhos': fails}
-    return {'atualizado': ISO, 'pts': [[la, ln] for la, ln in pts], 'v': res,
+        pausa(0.8)
+    STATUS['Open-Meteo Marine'] = {'ok': sum(1 for r in res if r), 'mares': sum(1 for r in tide if r), 'lotes_falhos': fails}
+    return {'atualizado': ISO, 'pts': [[la, ln] for la, ln in pts], 'v': res, 'mare_t0': (t0 + ':00Z') if t0 else None, 'mare': tide,
             'campos': ['corrente_kmh', 'corrente_para_graus', 'onda_m', 'onda_de_graus', 'periodo_s', 'tsm_c', 'swell_m']}
 
 RIOS = [
@@ -937,20 +875,33 @@ def collect_rivers():
                             'qmin': [None if x is None else round(x) for x in (d.get('river_discharge_min') or [])], 'hoje': 60})
         except Exception:
             fails += 1
-        time.sleep(0.8)
+        pausa(0.8)
     STATUS['GloFAS (rios)'] = {'ok': len(out), 'lotes_falhos': fails}
     return {'atualizado': ISO, 'fonte': 'GloFAS v4 via Open-Meteo Flood API', 'estacoes': out}
 
 def collect_shipping():
     base = 'https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services'
+    def pega(url):
+        # o ArcGIS responde 200 com {"error": {"code": 429}} quando a cota acaba: espera e tenta de novo
+        erro = 'tempo da coleta esgotado'
+        for espera in (0, 20, 45, 90):
+            if espera and resta() < espera + 20: break
+            pausa(espera)
+            try:
+                j = get(url, tries=1, timeout=60)
+                if j.get('features') is not None: return j
+                erro = (j.get('error') or {}).get('message') or 'sem dados'
+            except Exception as e:
+                erro = str(e)
+        raise RuntimeError(erro)
     try:
-        loc = get(base + '/PortWatch_chokepoints_database/FeatureServer/0/query?where=1%3D1&outFields=portid,portname,country&outSR=4326&f=json', timeout=60)
+        loc = pega(base + '/PortWatch_chokepoints_database/FeatureServer/0/query?where=1%3D1&outFields=portid,portname,country&outSR=4326&f=json')
         pts = {f['attributes']['portid']: {'nome': f['attributes']['portname'], 'pais': f['attributes'].get('country') or '', 'lat': round(f['geometry']['y'], 3), 'lng': round(f['geometry']['x'], 3)} for f in loc['features']}
         since = (NOW - timedelta(days=45)).strftime('%Y-%m-%d')
         rows = []
         off = 0
         while True:
-            q = get(base + f"/Daily_Chokepoints_Data/FeatureServer/0/query?where=date%3E%3D%27{since}%27&outFields=date,portid,n_total,n_tanker,n_container,n_dry_bulk,n_cargo,capacity&orderByFields=date&resultOffset={off}&resultRecordCount=2000&f=json", timeout=60)
+            q = pega(base + f"/Daily_Chokepoints_Data/FeatureServer/0/query?where=date%3E%3D%27{since}%27&outFields=date,portid,n_total,n_tanker,n_container,n_dry_bulk,n_cargo,capacity&orderByFields=date&resultOffset={off}&resultRecordCount=2000&f=json")
             fs = q.get('features') or []
             rows += [f['attributes'] for f in fs]
             if len(fs) < 2000: break
@@ -993,7 +944,9 @@ def build_static_geo():
     dump('rotas.json', L); dump('rios_geo.json', R)
 
 # ---------------------------------------------------------------- céu: alertas espaciais, bólidos, asteroides, satélites
-SAT_IDS = [(25544, 'Estação Espacial Internacional (ISS)'), (48274, 'Estação Espacial Tiangong (China)'), (20580, 'Telescópio Espacial Hubble')]
+SAT_IDS = [(25544, 'Estação Espacial Internacional (ISS)'), (48274, 'Estação Espacial Tiangong (China)'), (20580, 'Telescópio Espacial Hubble'),
+           (43013, 'NOAA-20 (satélite meteorológico, focos de calor)'), (37849, 'Suomi NPP (satélite meteorológico)'),
+           (25994, 'Terra (observação da Terra, NASA)'), (27424, 'Aqua (observação da Terra, NASA)')]
 
 def collect_sky():
     out = {'atualizado': ISO}
@@ -1004,9 +957,11 @@ def collect_sky():
             t = pdt((a.get('issue_datetime') or '').replace(' ', 'T')[:19])
             if not t or NOW - t > timedelta(days=4): continue
             msg = a.get('message') or ''
-            head = next((ln.strip() for ln in msg.splitlines() if re.match(r'^(ALERT|WARNING|WATCH|SUMMARY|EXTENDED WARNING|CANCEL)', ln.strip())), '')
+            head = next((ln.strip() for ln in msg.splitlines() if re.match(r'^(CONTINUED |EXTENDED )?(ALERT|WARNING|WATCH|SUMMARY|CANCEL)', ln.strip())), '')
+            if not head:
+                head = next((ln.strip() for ln in msg.splitlines() if ln.strip() and not re.match(r'^(Space Weather Message Code|Serial Number|Issue Time)', ln.strip())), a.get('product_id') or '')
             scale = re.search(r'NOAA Scale:\s*([GRS]\d)', msg)
-            items.append({'id': a.get('product_id'), 't': t.strftime('%Y-%m-%dT%H:%M:%SZ'), 'titulo': head[:140], 'escala': scale.group(1) if scale else '', 'texto': re.sub(r'\s+', ' ', msg)[:700]})
+            items.append({'id': a.get('product_id'), 't': t.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'titulo': head[:140], 'escala': scale.group(1) if scale else '', 'texto': re.sub(r'\s+', ' ', msg)[:700]})
         out['alertas'] = sorted(items, key=lambda x: x['t'], reverse=True)[:30]
     except Exception as e:
         STATUS['NOAA SWPC alertas'] = {'erro': str(e)[:60]}
@@ -1041,7 +996,11 @@ def collect_sky():
                 j = get(f'https://api.wheretheiss.at/v1/satellites/{sid}/tles', tries=1, timeout=30)
                 sats.append({'id': sid, 'nome': nm, 'l1': j['line1'], 'l2': j['line2'], 'data': ISO})
             except Exception:
-                pass
+                try:
+                    t = get(f'https://celestrak.org/NORAD/elements/gp.php?CATNR={sid}&FORMAT=tle', raw=True, timeout=30).decode().strip().splitlines()
+                    sats.append({'id': sid, 'nome': nm, 'l1': t[1].strip(), 'l2': t[2].strip(), 'data': ISO})
+                except Exception:
+                    pass
     out['satelites'] = sats
     STATUS['Céu (SWPC, JPL, TLE)'] = {'alertas': len(out.get('alertas', [])), 'bolidos': len(out.get('bolidos', [])), 'asteroides': len(out.get('asteroides', [])), 'satelites': len(sats)}
     return out
@@ -1056,88 +1015,477 @@ def collect_air_slow(order):
     for i in range(0, len(keys), 100):
         part = keys[i:i + 100]
         url = ('https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + ','.join(str(k[0]) for k in part) + '&longitude=' + ','.join(str(k[1]) for k in part) +
-               '&current=european_aqi,us_aqi,pm2_5,pm10&timezone=GMT')
+               '&current=european_aqi,us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,dust,uv_index&hourly=us_aqi&forecast_days=3&timezone=GMT')
         try:
             js = get(url, timeout=60); js = js if isinstance(js, list) else [js]
             for k, r in zip(part, js):
                 cur = r.get('current') or {}
-                v = [None if cur.get(x) is None else round(cur.get(x)) for x in ('us_aqi', 'european_aqi', 'pm2_5', 'pm10')]
+                v = [None if cur.get(x) is None else round(cur.get(x)) for x in ('us_aqi', 'european_aqi', 'pm2_5', 'pm10', 'ozone', 'nitrogen_dioxide', 'dust')]
+                v.append(None if cur.get('uv_index') is None else round(cur['uv_index'], 1))
+                serie = ((r.get('hourly') or {}).get('us_aqi') or [])[:72:3]
+                if serie and all(x is not None for x in serie): v.append(e2(serie))
                 for ci in grid[k]: out[ci] = v
         except Exception:
             fails += 1
-        time.sleep(0.8)
+        pausa(0.8)
     STATUS['Open-Meteo (ar)'] = {'pontos': len(keys), 'lotes_falhos': fails}
-    return {'atualizado': ISO, 'q': {str(k): v for k, v in out.items()}}
+    return {'atualizado': ISO, 't0': NOW.strftime('%Y-%m-%dT00:00Z'), 'campos': ['us_aqi', 'eu_aqi', 'pm2_5', 'pm10', 'o3', 'no2', 'poeira', 'uv', 'serie_aqi_3h'], 'q': {str(k): v for k, v in out.items()}}
+
+# ---------------------------------------------------------------- novas fontes (dez/2026)
+def _tag(x, t):
+    m = re.search(r'<' + t + r'[^>]*>(.*?)</' + t + '>', x, re.S)
+    return m.group(1).strip() if m else ''
+
+def _unhtml(s):
+    import html as _h
+    s = _h.unescape(_h.unescape(s or ''))
+    return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', s)).strip()
+
+def tsunamis(states, geoms, tree):
+    """Boletins dos centros de alerta de tsunami da NOAA (NTWC e PTWC)."""
+    n = 0; seen = set()
+    for code, centro in (('PAAQ', 'NTWC — Centro Nacional de Alerta de Tsunami (Alasca)'), ('PHEB', 'PTWC — Centro de Alerta de Tsunami do Pacífico (Havaí)')):
+        x = get(f'https://www.tsunami.gov/events/xml/{code}Atom.xml', raw=True, timeout=40).decode('utf-8', 'replace')
+        for e in re.findall(r'<entry>(.*?)</entry>', x, re.S):
+            t = pdt(_tag(e, 'updated'))
+            if not t or NOW - t > timedelta(days=3):
+                continue
+            try:
+                lat = float(_tag(e, 'geo:lat')); lng = float(_tag(e, 'geo:long'))
+            except ValueError:
+                continue
+            summ = _tag(e, 'summary')
+            cat = (re.search(r'Category:</strong>\s*([^<]+)', summ) or [None, ''])[1].strip()
+            mag = re.search(r'Magnitude:\s*</strong>\s*([\d.]+)', summ)
+            mag = float(mag.group(1)) if mag else 0
+            note = _unhtml((re.search(r'<b>Note:</b>(.*?)<br', summ, re.S) or [None, ''])[1])
+            link = re.search(r'href="(https://www\.tsunami\.gov/events/[^"]+\.txt)"', e)
+            sev = {'Warning': 4, 'Threat': 4, 'Advisory': 3, 'Watch': 3}.get(cat, 1)
+            if sev == 1 and mag < 6.5:
+                continue  # boletins informativos de sismos pequenos não entram
+            key = (round(lat, 1), round(lng, 1), cat)
+            if key in seen: continue
+            seen.add(key)
+            si, km = locate(lat, lng, states, geoms, tree, 500)
+            st = states[si] if si is not None else None
+            cat_pt = {'Warning': 'Alerta de tsunami', 'Threat': 'Ameaça de tsunami', 'Advisory': 'Aviso de tsunami', 'Watch': 'Vigilância de tsunami', 'Information': 'Boletim informativo'}.get(cat, cat or 'Boletim')
+            reg = _tag(e, 'title')
+            danger = 'Sem perigo de tsunami, segundo o centro de alerta.' if 'NO tsunami' in note else (note[:240] if note else '')
+            add({'id': f"ts-{code.lower()}-{t.strftime('%Y%m%d%H%M')}", 'titulo': f"{cat_pt} — {reg[:60]}", 'pais': st['pais'] if st else 'Oceano', 'categoria': 'Tsunami',
+                 'severidade': sev, 'lat': lat, 'lng': lng, 'local': reg, 'resumo': f"{cat_pt} emitido pelo {centro.split(' — ')[0]} após sismo de magnitude preliminar {mag:.1f}. {danger}".strip(),
+                 'contexto': 'Os centros de alerta da NOAA emitem boletins minutos após grandes sismos submarinos. Alerta (warning) pede evacuação de áreas costeiras; aviso (advisory) indica correntes fortes; vigilância (watch) significa que a ameaça ainda está sendo avaliada.',
+                 'atualizado': t.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'inicio': t.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+                 'eventos': [{'data': t.strftime('%Y-%m-%d'), 'texto': f"{cat_pt} emitido ({fmt_br(t)})."}],
+                 'numeros': [{'r': 'Magnitude preliminar', 'v': f'{mag:.1f}'}, {'r': 'Categoria', 'v': cat_pt}],
+                 'fontes': [{'n': centro, 'u': link.group(1) if link else 'https://www.tsunami.gov/'}, {'n': 'tsunami.gov', 'u': 'https://www.tsunami.gov/'}],
+                 'fonte': 'NOAA Tsunami', 'atores': [centro.split(' — ')[0]], 'paises': [st['a2']] if st else []})
+            n += 1
+    STATUS['NOAA Tsunami'] = {'ok': n}
+
+VO_TIPO = {'New Eruptive Activity': ('Nova atividade eruptiva', 3, 'escalando'), 'New Activity/Unrest': ('Nova atividade ou agitação', 2, 'escalando'),
+           'Continuing Activity': ('Atividade contínua', 1, 'estável'), 'Continuing Eruptive Activity': ('Erupção em curso', 2, 'estável')}
+MESES_EN = {'January': 'janeiro', 'February': 'fevereiro', 'March': 'março', 'April': 'abril', 'May': 'maio', 'June': 'junho', 'July': 'julho', 'August': 'agosto',
+            'September': 'setembro', 'October': 'outubro', 'November': 'novembro', 'December': 'dezembro'}
+def periodo_pt(p):
+    p = re.sub(r'(\d{1,2}) (' + '|'.join(MESES_EN) + r')', lambda m: f"{m.group(1)} de {MESES_EN[m.group(2)]}", p)
+    p = re.sub(r' (\d{4})$', r' de \1', p)
+    return p.replace('-', ' a ')
+
+def volcanoes(states, geoms, tree):
+    """Relatório semanal de atividade vulcânica (Smithsonian GVP / USGS)."""
+    x = get('https://volcano.si.edu/news/WeeklyVolcanoRSS.xml', raw=True, timeout=60).decode('latin-1', 'replace')
+    old = [v for v in EVS if v['categoria'] == 'Vulcão']
+    n = 0
+    for it in re.findall(r'<item>(.*?)</item>', x, re.S):
+        title = _unhtml(_tag(it, 'title'))
+        m = re.match(r'(.+?) \((.+?)\) - Report for (.+?) - (.+)$', title)
+        pt = _tag(it, 'georss:point').split()
+        if not m or len(pt) != 2:
+            continue
+        nome, pais_en, periodo, tipo = m.groups()
+        lat, lng = float(pt[0]), float(pt[1])
+        tipo_pt, sev, tend = VO_TIPO.get(tipo.strip(), (tipo, 2, 'estável'))
+        periodo = periodo_pt(periodo)
+        desc = _unhtml(_tag(it, 'description'))
+        acc = re.search(r'Aviation Color Code (?:was|remained at|was raised to|was lowered to|is)\s+(\w+)', desc)
+        acc = acc.group(1).capitalize() if acc else ''
+        sev = max(sev, {'Red': 4, 'Orange': 3}.get(acc, 0))
+        dup = next((v for v in old if hav(lat, lng, v['lat'], v['lng']) < 30), None)
+        guid = _tag(it, 'guid')
+        fonte_gvp = {'n': f'Smithsonian GVP — relatório semanal ({periodo})', 'u': guid if guid.startswith('https://') else 'https://volcano.si.edu/reports_weekly.cfm'}
+        resumo_pt = f"{tipo_pt} relatada no período de {periodo}" + (f"; código de cor para aviação: {({'Red':'vermelho','Orange':'laranja','Yellow':'amarelo','Green':'verde'}).get(acc, acc)}" if acc else '') + '.'
+        if dup:
+            dup['severidade'] = max(dup['severidade'], sev); dup['fontes'].append(fonte_gvp)
+            dup['contexto'] = (dup.get('contexto', '') + ' Relatório semanal do Smithsonian: ' + resumo_pt).strip()
+            continue
+        si, km = locate(lat, lng, states, geoms, tree, 300)
+        st = states[si] if si is not None else None
+        src = re.search(r'Sources?: (.+)$', desc)
+        add({'id': 'vo-' + norm(nome).replace(' ', '-'), 'titulo': f"Vulcão {nome}", 'pais': st['pais'] if st else pais_en, 'categoria': 'Vulcão', 'severidade': sev, 'tendencia': tend,
+             'lat': lat, 'lng': lng, 'local': (st['n'] + ', ' + st['pais']) if st else pais_en, 'resumo': f"Vulcão {nome}: {resumo_pt}",
+             'contexto': 'Trecho do relatório original (em inglês): ' + desc[:600] + ('…' if len(desc) > 600 else ''),
+             'atualizado': ISO, 'inicio': ISO, 'eventos': [{'data': NOW.strftime('%Y-%m-%d'), 'texto': f"{tipo_pt} ({periodo})."}],
+             'numeros': [{'r': 'Situação', 'v': tipo_pt}] + ([{'r': 'Código de aviação', 'v': acc}] if acc else []),
+             'fontes': [fonte_gvp], 'fonte': 'Smithsonian GVP', 'atores': [src.group(1)[:80]] if src else [],
+             'estados': [st['id']] if st and km == 0 else [], 'paises': [st['a2']] if st else []})
+        n += 1
+    STATUS['Smithsonian GVP'] = {'ok': n}
+
+def emsc(states, geoms, tree):
+    """Sismos M4,5+ do EMSC (Europa-Mediterrâneo) que o USGS ainda não publicou."""
+    d = get('https://www.seismicportal.eu/fdsnws/event/1/query?format=json&minmag=4.5&limit=400&start=' + (NOW - timedelta(days=4)).strftime('%Y-%m-%dT%H:%M:%S'), timeout=60)['features']
+    usgs = [(v['lat'], v['lng'], pdt(v['inicio'])) for v in EVS if v['categoria'] == 'Terremoto']
+    n = 0
+    for f in d:
+        p = f['properties']; lat, lng, dep, m = p['lat'], p['lon'], p.get('depth') or 0, p.get('mag') or 0
+        t = pdt(p['time'][:19] + 'Z')
+        if not t or any(hav(lat, lng, a, b) < 200 and abs((c or t) - t) < timedelta(minutes=5) for a, b, c in usgs):
+            continue
+        si, km = locate(lat, lng, states, geoms, tree, 300)
+        st = states[si] if si is not None else None
+        reg = lugar((p.get('flynn_region') or '').title())
+        sev = 4 if m >= 7 else 3 if m >= 6 else 2 if m >= 5.5 else 1
+        add({'id': 'emsc-' + str(p.get('unid') or f.get('id')), 'titulo': f"Terremoto M{m:.1f} — {reg[:60]}", 'pais': st['pais'] if st else (reg.split(',')[-1].strip() or 'Oceano'), 'categoria': 'Terremoto',
+             'severidade': sev, 'lat': lat, 'lng': lng, 'local': reg, 'resumo': f"Terremoto de magnitude {m:.1f} ({p.get('magtype') or ''}) a {dep:.0f} km de profundidade, {reg}. Registrado pelo EMSC; ainda não consta na lista M4,5+ do USGS.",
+             'contexto': f"Autoria da localização: {p.get('auth') or 'EMSC'}. O EMSC reúne dados de mais de 80 redes sismológicas e costuma publicar sismos da Europa, do Mediterrâneo e da América Latina antes do USGS.",
+             'atualizado': (pdt((p.get('lastupdate') or '')[:19] + 'Z') or t).astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'inicio': t.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+             'eventos': [{'data': t.strftime('%Y-%m-%d'), 'texto': f'Abalo M{m:.1f} a {dep:.0f} km de profundidade ({fmt_br(t)}).', 'lat': lat, 'lng': lng, 'local': reg}],
+             'numeros': [{'r': 'Magnitude', 'v': f"{m:.1f} {p.get('magtype') or ''}".strip()}, {'r': 'Profundidade', 'v': f'{dep:.0f} km'}],
+             'fontes': [{'n': 'EMSC — página do evento', 'u': f"https://www.emsc-csem.org/Earthquake_information/earthquake.php?id={p.get('source_id')}" if p.get('source_id') else 'https://www.emsc-csem.org/'}],
+             'fonte': 'EMSC', 'estados': [st['id']] if st and km == 0 else [], 'paises': [st['a2']] if st else [], 'mag': m})
+        n += 1
+    STATUS['EMSC'] = {'ok': n, 'recebidos': len(d)}
+
+def nhc(states, geoms, tree):
+    """Ciclones ativos no Atlântico e no Pacífico leste/central (NOAA NHC)."""
+    d = get('https://www.nhc.noaa.gov/CurrentStorms.json', timeout=40).get('activeStorms') or []
+    gd_tc = [v for v in EVS if v['categoria'] == 'Ciclone tropical']
+    CL = {'TD': 'Depressão tropical', 'TS': 'Tempestade tropical', 'HU': 'Furacão', 'MH': 'Furacão maior', 'STD': 'Depressão subtropical', 'STS': 'Tempestade subtropical',
+          'PTC': 'Potencial ciclone tropical', 'PC': 'Pós-tropical', 'TY': 'Tufão'}
+    n = 0
+    for s in d:
+        try:
+            lat, lng = float(s['latitudeNumeric']), float(s['longitudeNumeric'])
+        except Exception:
+            continue
+        kt = int(s.get('intensity') or 0); kmh = round(kt * 1.852)
+        cls = CL.get(s.get('classification'), s.get('classification') or 'Ciclone')
+        sev = 4 if kt >= 96 else 3 if kt >= 64 else 2
+        nome = s.get('name') or ''
+        adv = (s.get('publicAdvisory') or {}).get('url') or 'https://www.nhc.noaa.gov/'
+        nums = [{'r': 'Vento sustentado', 'v': f'{kmh} km/h ({kt} nós)'}]
+        if s.get('pressure'): nums.append({'r': 'Pressão central', 'v': f"{s['pressure']} hPa"})
+        if s.get('movementSpeed'): nums.append({'r': 'Deslocamento', 'v': f"{dirpt(s.get('movementDir') or '') if isinstance(s.get('movementDir'), str) else str(s.get('movementDir')) + '°'} a {round(int(s['movementSpeed']) * 1.609)} km/h"})
+        dup = next((v for v in gd_tc if norm(nome) and norm(nome) in norm(v['titulo'])), None)
+        if dup:
+            dup['severidade'] = max(dup['severidade'], sev); dup['numeros'] = nums + dup['numeros']; dup['fontes'].insert(0, {'n': 'NOAA NHC — boletim público', 'u': adv})
+            dup['lat'], dup['lng'] = lat, lng
+            continue
+        si, km = locate(lat, lng, states, geoms, tree, 500)
+        st = states[si] if si is not None else None
+        add({'id': 'nhc-' + str(s.get('id')), 'titulo': f"{cls} {nome}".strip(), 'pais': st['pais'] if st else 'Oceano', 'categoria': 'Ciclone tropical', 'severidade': sev,
+             'lat': lat, 'lng': lng, 'local': (st['n'] + ', ' + st['pais']) if st else 'Oceano', 'resumo': f"{cls} {nome} com ventos de {kmh} km/h, segundo o Centro Nacional de Furacões dos EUA.",
+             'contexto': 'Escala Saffir-Simpson: furacão a partir de 119 km/h; furacão maior (categoria 3+) a partir de 178 km/h.', 'atualizado': (pdt(s.get('lastUpdate')) or NOW).astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
+             'inicio': ISO, 'numeros': nums, 'fontes': [{'n': 'NOAA NHC — boletim público', 'u': adv}], 'fonte': 'NOAA NHC', 'paises': [st['a2']] if st else []})
+        n += 1
+    STATUS['NOAA NHC'] = {'ok': n, 'ativos': len(d)}
+
+def collect_fires(states, geoms, tree):
+    """Focos de calor das últimas 24 h (NASA FIRMS, VIIRS NOAA-20; MODIS como reserva) agregados por Estado e em grade de 1 grau."""
+    from shapely.geometry import Point
+    rows, sat = None, ''
+    for url, nm in (('https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_Global_24h.csv', 'VIIRS NOAA-20'),
+                    ('https://firms.modaps.eosdis.nasa.gov/data/active_fire/suomi-npp-viirs-c2/csv/SUOMI_VIIRS_C2_Global_24h.csv', 'VIIRS Suomi NPP'),
+                    ('https://firms.modaps.eosdis.nasa.gov/data/active_fire/modis-c6.1/csv/MODIS_C6_1_Global_24h.csv', 'MODIS')):
+        try:
+            txt = get(url, raw=True, timeout=180).decode('utf-8', 'replace').splitlines()
+            if len(txt) > 100:
+                rows, sat = txt, nm; break
+        except Exception as e:
+            log('FIRMS falhou', nm, str(e)[:60])
+    if not rows:
+        STATUS['NASA FIRMS'] = {'erro': 'sem dados'}; return None
+    hdr = rows[0].split(','); il, io_, ic, ifr = hdr.index('latitude'), hdr.index('longitude'), hdr.index('confidence'), hdr.index('frp')
+    grid, per = {}, {}
+    total = 0
+    for ln in rows[1:]:
+        c = ln.split(',')
+        if len(c) < len(hdr): continue
+        conf = c[ic]
+        if conf in ('l', 'low') or (conf.isdigit() and int(conf) < 30):
+            continue
+        try:
+            la, lo, fr = float(c[il]), float(c[io_]), float(c[ifr] or 0)
+        except ValueError:
+            continue
+        total += 1
+        k = (math.floor(la) + 0.5, math.floor(lo) + 0.5)
+        g = grid.setdefault(k, [0, 0.0]); g[0] += 1; g[1] += fr
+        pt = Point(lo, la); si = None
+        for i in tree.query(pt):
+            if geoms[i].contains(pt):
+                si = i; break
+        if si is not None:
+            p = per.setdefault(si, [0, 0.0]); p[0] += 1; p[1] += fr
+    STATUS['NASA FIRMS'] = {'ok': total, 'satelite': sat, 'estados': len(per)}
+    top = sorted(per.items(), key=lambda kv: -kv[1][0])
+    for si, (cnt, frp) in top[:20]:
+        if cnt < 400: break
+        st = states[si]
+        sev = 3 if cnt >= 3000 else 2 if cnt >= 1000 else 1
+        add({'id': f"fc-{st['id']}", 'titulo': f"Focos de calor — {st['n']}, {st['pais']}", 'pais': st['pais'], 'categoria': 'Focos de calor', 'severidade': sev,
+             'lat': st['lat'], 'lng': st['lng'], 'local': f"{st['n']}, {st['pais']}",
+             'resumo': f"{cnt:,} focos de calor detectados por satélite nas últimas 24 horas em {st['n']} ({sat}).".replace(',', '.'),
+             'contexto': 'Focos de calor são pontos com temperatura anormalmente alta vistos pelos satélites; a maioria corresponde a queimadas e incêndios na vegetação, mas também pode incluir indústrias e vulcões. A potência radiativa (FRP) indica a intensidade do fogo.',
+             'atualizado': ISO, 'inicio': ISO, 'numeros': [{'r': 'Focos em 24 h', 'v': f"{cnt:,}".replace(',', '.')}, {'r': 'Potência radiativa total', 'v': f"{frp/1000:,.1f} GW".replace(',', 'X').replace('.', ',').replace('X', '.')}],
+             'fontes': [{'n': 'NASA FIRMS — mapa de focos', 'u': f"https://firms.modaps.eosdis.nasa.gov/map/#d:24hrs;@{st['lng']:.1f},{st['lat']:.1f},7.0z"}],
+             'fonte': 'NASA FIRMS', 'estados': [st['id']], 'paises': [st['a2']]})
+    return {'atualizado': ISO, 'satelite': sat, 'total': total,
+            'grade': [[k[0], k[1], v[0], round(v[1])] for k, v in sorted(grid.items(), key=lambda kv: -kv[1][0])[:2500]],
+            'estados': {states[si]['id']: [v[0], round(v[1])] for si, v in per.items()}}
+
+def _series_last(d, year):
+    s = next((x for x in d if x.get('name') == year), None)
+    if not s: return None, None
+    vals = s['data']; idx = max((i for i, v in enumerate(vals) if v is not None), default=None)
+    return idx, vals
+
+def _climate_json(url, nome):
+    d = get(url, timeout=90)
+    yr = str(NOW.year)
+    idx, cur = _series_last(d, yr)
+    if idx is None:
+        yr = str(NOW.year - 1); idx, cur = _series_last(d, yr)
+    clim = next((x['data'] for x in d if x.get('name') == '1991-2020'), None)
+    prev = next((x['data'] for x in d if x.get('name') == str(int(yr) - 1)), None)
+    rec = None
+    for x in d:
+        if re.fullmatch(r'\d{4}', x.get('name') or '') and x['name'] != yr and idx < len(x['data']) and x['data'][idx] is not None:
+            if rec is None or x['data'][idx] > rec[1]: rec = (x['name'], x['data'][idx])
+    data = (datetime(int(yr), 1, 1) + timedelta(days=idx)).strftime('%Y-%m-%d')
+    a = max(0, idx - 89)
+    return {'nome': nome, 'data': data, 'valor': cur[idx], 'clim': clim[idx] if clim else None, 'anomalia': round(cur[idx] - clim[idx], 2) if clim else None,
+            'ano_passado': prev[idx] if prev and idx < len(prev) else None, 'recorde_dia': rec,
+            'serie': [cur[i] for i in range(a, idx + 1)], 'serie_clim': [clim[i] for i in range(a, idx + 1)] if clim else []}
+
+def collect_indicators():
+    """Indicadores globais do clima: temperatura do ar e do mar, CO2, gelo marinho e El Niño/La Niña."""
+    out = {'atualizado': ISO}; ok = []
+    try:
+        out['temp_ar'] = _climate_json('https://climatereanalyzer.org/clim/t2_daily/json/era5_world_t2_day.json', 'Temperatura média do ar à superfície (mundo, ERA5)'); ok.append('temp_ar')
+    except Exception as e: log('ind temp_ar', e)
+    try:
+        out['temp_mar'] = _climate_json('https://climatereanalyzer.org/clim/sst_daily/json_2clim/oisst2.1_world2_sst_day.json', 'Temperatura da superfície do mar (60°S–60°N, NOAA OISST)'); ok.append('temp_mar')
+    except Exception as e: log('ind temp_mar', e)
+    try:
+        rows = [ln.split(',') for ln in get('https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_daily_mlo.csv', raw=True, timeout=60).decode().splitlines() if ln and not ln.startswith('#')]
+        rows = [(f'{int(r[0]):04d}-{int(r[1]):02d}-{int(r[2]):02d}', float(r[4])) for r in rows if len(r) >= 5]
+        last = rows[-1]; ly = (datetime.strptime(last[0], '%Y-%m-%d') - timedelta(days=365)).strftime('%Y-%m-%d')
+        prev = min(rows, key=lambda r: abs((datetime.strptime(r[0], '%Y-%m-%d') - datetime.strptime(ly, '%Y-%m-%d')).days))
+        out['co2'] = {'nome': 'CO₂ na atmosfera (Mauna Loa, Havaí)', 'data': last[0], 'valor': last[1], 'ano_passado': prev[1], 'serie': [r[1] for r in rows[-90:]], 'datas': [rows[-90][0], last[0]]}; ok.append('co2')
+    except Exception as e: log('ind co2', e)
+    for hemi, nome in (('north', 'Gelo marinho do Ártico'), ('south', 'Gelo marinho da Antártida')):
+        try:
+            h = hemi[0].upper()
+            base = f'https://noaadata.apps.nsidc.org/NOAA/G02135/{hemi}/daily/data/'
+            rows = []
+            for ln in get(base + f'{h}_seaice_extent_daily_v4.0.csv', raw=True, timeout=90).decode().splitlines()[2:]:
+                c = [x.strip() for x in ln.split(',')[:4]]
+                try: rows.append((datetime(int(c[0]), int(c[1]), int(c[2])), float(c[3])))
+                except Exception: pass
+            clim = {}
+            for ln in get(base + f'{h}_seaice_extent_climatology_1981-2010_v4.0.csv', raw=True, timeout=60).decode().splitlines()[2:]:
+                c = [x.strip() for x in ln.split(',')]
+                try: clim[int(c[0])] = float(c[1])
+                except Exception: pass
+            rows = [r for r in rows if r[1] > 0]
+            last = rows[-1]; doy = min(365, last[0].timetuple().tm_yday)
+            ly = [r for r in rows if abs((r[0] - (last[0] - timedelta(days=365))).days) <= 1]
+            tail = rows[-90:]
+            out['gelo_' + hemi[0]] = {'nome': nome, 'data': last[0].strftime('%Y-%m-%d'), 'valor': last[1], 'clim': clim.get(doy), 'anomalia': round(last[1] - clim[doy], 3) if doy in clim else None,
+                                      'ano_passado': ly[0][1] if ly else None, 'serie': [r[1] for r in tail], 'serie_clim': [clim.get(min(365, r[0].timetuple().tm_yday)) for r in tail], 'unidade': 'milhões de km²'}
+            ok.append('gelo_' + hemi[0])
+        except Exception as e: log('ind gelo', hemi, e)
+    try:
+        txt = get('https://www.cpc.ncep.noaa.gov/data/indices/wksst9120.for', raw=True, timeout=60).decode()
+        wk = []
+        for ln in txt.splitlines():
+            m = re.match(r'\s*(\d{2}[A-Z]{3}\d{4})\s+(.*)', ln)
+            if not m: continue
+            v = [float(x) for x in re.findall(r'-?\d+\.\d', m.group(2))]
+            if len(v) == 8: wk.append((datetime.strptime(m.group(1).title(), '%d%b%Y').strftime('%Y-%m-%d'), v))
+        last = wk[-1][1]; a34 = last[5]
+        fase = 'El Niño forte' if a34 >= 1.5 else 'El Niño moderado' if a34 >= 1.0 else 'El Niño fraco' if a34 >= 0.5 else 'La Niña forte' if a34 <= -1.5 else 'La Niña moderada' if a34 <= -1.0 else 'La Niña fraca' if a34 <= -0.5 else 'Neutro'
+        out['enso'] = {'nome': 'Anomalia semanal no Niño 3.4 (Pacífico equatorial)', 'data': wk[-1][0], 'valor': a34, 'sst': last[4], 'nino12': last[1], 'nino3': last[3], 'nino4': last[7], 'fase': fase,
+                       'serie': [w[1][5] for w in wk[-26:]], 'datas': [wk[-26][0], wk[-1][0]]}; ok.append('enso')
+    except Exception as e: log('ind enso', e)
+    STATUS['Indicadores globais'] = {'ok': len(ok), 'de': 6}
+    return out
+
+def space_extra(sp):
+    """Previsão do Kp para 3 dias, probabilidade de erupções solares e fluxo de prótons."""
+    try:
+        f = get('https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json')
+        rows = f[1:] if f and isinstance(f[0], list) else f
+        pr = []
+        for r in rows:
+            if isinstance(r, dict): t, k, o = r.get('time_tag'), r.get('kp'), r.get('observed')
+            else: t, k, o = r[0], r[1], r[2]
+            if o == 'predicted': pr.append([t, float(k)])
+        sp['kpPrev'] = pr[:24]
+    except Exception as e: log('kp prev', e)
+    try:
+        p = get('https://services.swpc.noaa.gov/json/solar_probabilities.json')
+        p = sorted(p, key=lambda x: x.get('date', ''))[-1]
+        sp['flares'] = {'data': p.get('date'), 'C': [p.get('c_class_1_day'), p.get('c_class_2_day'), p.get('c_class_3_day')], 'M': [p.get('m_class_1_day'), p.get('m_class_2_day'), p.get('m_class_3_day')],
+                        'X': [p.get('x_class_1_day'), p.get('x_class_2_day'), p.get('x_class_3_day')], 'protons': [p.get('10mev_protons_1_day'), p.get('10mev_protons_2_day'), p.get('10mev_protons_3_day')]}
+    except Exception as e: log('flares', e)
+    try:
+        p = get('https://services.swpc.noaa.gov/json/goes/primary/integral-protons-1-day.json')
+        p10 = [x for x in p if x.get('energy') == '>=10 MeV']
+        if p10: sp['protons'] = {'t': p10[-1]['time_tag'], 'fluxo': round(p10[-1]['flux'], 2), 'max24h': round(max(x['flux'] for x in p10), 2)}
+    except Exception as e: log('protons', e)
+    return sp
 
 # ---------------------------------------------------------------- principal
+FONTE_EV = {'NWS (EUA)': 'NWS'}   # nome no STATUS -> campo `fonte` dos eventos, quando são diferentes
+
+def eventos_mantidos(falhas):
+    """Fonte que falhou inteira: continuam no ar os eventos dela que ainda valem (até 3 dias, ou até o fim do alerta)."""
+    velhos = antes('eventos.json') or []
+    quando = ((antes('meta.json') or {}).get('atualizadoEm') or '')
+    tem = {v['id'] for v in EVS}
+    for nome in falhas:
+        n = 0
+        for v in velhos:
+            if v.get('fonte') != FONTE_EV.get(nome, nome) or v['id'] in tem:
+                continue
+            fim = pdt(v.get('fim'))
+            if (fim and fim < NOW) or (not fim and NOW - (pdt(v.get('mantido_desde') or quando) or NOW) > timedelta(days=3)):
+                continue
+            v.setdefault('mantido_desde', quando); EVS.append(v); n += 1
+        if n:
+            manter(nome, {'atualizado': quando}, f'{n} eventos mantidos')
+
+def so_sistemas():
+    """Refaz sistemas.json com os textos revisados, usando os eventos da coleta que já está na pasta."""
+    EVS[:] = antes('eventos.json') or []
+    sp = antes('espaco.json') or {}
+    novo = link_systems(sp)
+    iso = (antes('meta.json') or {}).get('atualizadoEm') or ISO
+    for r in novo:
+        r['atualizado'] = iso
+    dump('sistemas.json', novo)
+
 def main():
+    if '--sistemas' in sys.argv:
+        so_sistemas(); return
     t0 = time.time()
     os.makedirs(OUT, exist_ok=True)
+    prazo(.45)   # eventos e alertas
     states, geoms, tree = load_states()
     est = [{k: s[k] for k in ('id', 'n', 'a2', 'pais', 'tipo', 'lat', 'lng', 'tz')} for s in states]
     # GDACS primeiro (usado para cruzar com USGS)
     try:
         gd = get('https://www.gdacs.org/gdacsapi/api/events/geteventlist/EVENTS4APP', timeout=90)['features']
     except Exception as e:
-        gd = []; STATUS['GDACS'] = {'erro': str(e)[:80]}
+        gd = None
+    sem_gdacs, gd = gd is None, gd or []
     for name, fn, args in (('USGS', quakes, (states, geoms, tree, gd)), ('GDACS', gdacs, (states, geoms, tree, gd)), ('NASA EONET', eonet, (states, geoms, tree)),
-                           ('INMET', inmet, (states,)), ('NWS (EUA)', nws, (states,)), ('MeteoAlarm', meteoalarm, (states,))):
+                           ('INMET', inmet, (states,)), ('NWS (EUA)', nws, (states,)), ('MeteoAlarm', meteoalarm, (states,)),
+                           ('NOAA NHC', nhc, (states, geoms, tree)), ('Smithsonian GVP', volcanoes, (states, geoms, tree)), ('EMSC', emsc, (states, geoms, tree)),
+                           ('NOAA Tsunami', tsunamis, (states, geoms, tree))):
         try:
             fn(*args)
         except Exception as e:
             import traceback; traceback.print_exc()
             STATUS[name] = {'erro': repr(e)[:100]}
-    sp = space()
+    try:
+        focos = collect_fires(states, geoms, tree)
+    except Exception as e:
+        import traceback; traceback.print_exc(); focos = None; STATUS['NASA FIRMS'] = {'erro': repr(e)[:100]}
+    if sem_gdacs: STATUS['GDACS'] = {'erro': 'sem resposta'}
+    if not (STATUS.get('MeteoAlarm') or {}).get('feeds'): STATUS['MeteoAlarm'] = {'erro': 'sem resposta'}
+    eventos_mantidos([k for k, v in list(STATUS.items()) if v.get('erro')])
+    sp = space_extra(space())
     sistemas = link_systems(sp)
     log(len(EVS), 'eventos')
     # previsão nos Estados
+    prazo(.85)
     order, cell_of, wx = collect_weather(states)
     for i, s in enumerate(est):
         s['c'] = cell_of[i]
-    agora, prev = [], []
+    prazo(1)
+    agora, prev, T0 = [], [], None
     for c, w in zip(order, wx):
         if not w:
             agora.append(None); prev.append(None); continue
-        H = w['H']
-        agora.append({'t0': w['t0'], 't': H['t'][:30], 's': H['s'][:30], 'p': H['p'][:30], 'w': H['w'][:30], 'd': H['d'][:30], 'g': H['g'][:30]})
-        HH = {k: H[k][:36] for k in ('t', 's', 'p', 'w', 'h', 'a', 'u', 'd', 'g')}
-        now1 = {k: (H[k][0] if H[k] else None) for k in ('c', 'd', 'g', 'f', 'b')}
-        prev.append({'t0': w['t0'], 'H': HH, 'N': now1, 'D': w['D'], 'z': w['alt']})
+        H = w['H']; T0 = T0 or w['t0']
+        linha = [e2(H['t'], 1000), e1(H['s']), e2(H['p']) if any(H['p']) else '', e2(H['w']), ''.join(_CH[int(d % 360) // 4] for d in H['d']), e2(H['g']) if any(H['g']) else '', e1(H['u'], 2)]
+        if w['t0'] != T0: linha.append(w['t0'])
+        agora.append(linha)
+        prev.append({'t0': w['t0'], 'H': {k: H[k] for k in ('t', 's', 'p', 'w', 'h', 'a', 'u', 'c', 'b')}, 'D': w['D'], 'z': w['alt']})
     pub = list(PUBLICAR)
+    def grava(nome, novo, bom, fonte, motivo='poucos dados'):
+        """Publica o que veio bom; senão mantém no ar o arquivo anterior."""
+        if bom:
+            dump(nome, novo); pub.insert(-1, nome); return
+        manter(fonte, antes(nome), motivo)
+    grava('focos.json', focos, bool(focos), 'NASA FIRMS')
+    ind = collect_indicators(); velho = antes('indicadores.json') or {}
+    falta = [k for k in ('temp_ar', 'temp_mar', 'co2', 'gelo_n', 'gelo_s', 'enso') if k not in ind]
+    for k in falta:
+        if k in velho: ind[k] = velho[k]
+    if falta: manter('Indicadores globais', velho, 'mantidos: ' + ', '.join(falta))
+    grava('indicadores.json', ind, len(ind) > 3, 'Indicadores globais')
     # águas e céu
     try:
         opts = ocean_points(); log(len(opts), 'pontos oceânicos')
     except Exception as e:
-        opts = []; STATUS['Oceanos'] = {'erro': str(e)[:80]}
+        opts = [tuple(p) for p in (antes('mar_vento.json') or {}).get('pts', [])]; STATUS['Oceanos'] = {'erro': str(e)[:80]}
     if opts:
-        dump('mar_vento.json', collect_sea_wind(opts))
-    else:
-        pub.remove('mar_vento.json')
-    dump('navegacao.json', collect_shipping())
-    dump('ceu.json', collect_sky())
-    if SLOW:
-        log('coleta completa: correntes, rios e qualidade do ar')
-        if opts:
-            m = collect_marine(opts)
-            if STATUS['Open-Meteo Marine']['ok'] > 100: dump('mar_correntes.json', m); pub.append('mar_correntes.json')
-        r = collect_rivers()
-        if r['estacoes']: dump('rios_vazao.json', r); pub.append('rios_vazao.json')
-        a = collect_air_slow(order)
-        if a['q']: dump('ar.json', a); pub.append('ar.json')
+        v = collect_sea_wind(opts); grava('mar_vento.json', v, STATUS['MET Norway (mar)']['ok'] > len(opts) * .8, 'MET Norway (mar)')
+        m = collect_marine(opts); velho = antes('mar_correntes.json') or {}
+        if velho.get('pts') == m['pts']:
+            for i, r in enumerate(m['v']):
+                if r is None: m['v'][i] = velho['v'][i]
+        grava('mar_correntes.json', m, STATUS['Open-Meteo Marine']['ok'] > 100, 'Open-Meteo Marine')
+    n = collect_shipping(); grava('navegacao.json', n, len(n['passagens']) >= 20, 'IMF PortWatch', STATUS['IMF PortWatch'].get('erro', 'poucas passagens'))
+    c = collect_sky(); velho = antes('ceu.json') or {}
+    for k in ('alertas', 'bolidos', 'asteroides', 'satelites'):
+        if not c.get(k) and velho.get(k) and k != 'alertas': c[k] = velho[k]; manter('Céu (SWPC, JPL, TLE)', velho, k)
+    grava('ceu.json', c, bool(c.get('satelites')), 'Céu (SWPC, JPL, TLE)')
+    r = collect_rivers(); velho = antes('rios_vazao.json') or {}
+    tem = {x['id'] for x in r['estacoes']}
+    grava('rios_vazao.json', r, len(tem) >= 30, 'GloFAS (rios)')
+    a = collect_air_slow(order); velho = antes('ar.json') or {}
+    if a['q'] and velho.get('q'):
+        for k, v in velho['q'].items(): a['q'].setdefault(k, v[:8])
+    grava('ar.json', a, len(a['q']) > 1000, 'Open-Meteo (ar)')
     if '--estatico' in sys.argv or not os.path.exists(os.path.join(OUT, 'rotas.json')):
         try:
-            build_static_geo()
-            if '--estatico' in sys.argv: pub += ['rotas.json', 'rios_geo.json']
+            build_static_geo(); pub += ['rotas.json', 'rios_geo.json']
         except Exception as e:
             STATUS['Geometria estática'] = {'erro': str(e)[:80]}
-    dump('estados.json', est)
-    dump('agora.json', {'atualizado': ISO, 'sym': SYM, 'cel': agora})
-    dump('previsao.json', {'atualizado': ISO, 'sym': SYM, 'cel': prev})
+    dump('estados.json', est); pub.insert(-1, 'estados.json')
+    dump('agora.json', {'atualizado': ISO, 't0': T0, 'sym': SYM, 'cel': agora})
+    os.makedirs(os.path.join(OUT, 'previsao'), exist_ok=True)
+    for k in range(0, len(prev), 128):
+        nome = f'previsao/{k // 128:02d}.json'
+        with open(os.path.join(OUT, nome), 'w', encoding='utf-8') as f:
+            json.dump({'atualizado': ISO, 'sym': SYM, 'de': k, 'cel': prev[k:k + 128]}, f, ensure_ascii=False, separators=(',', ':'))
+        pub.insert(-1, nome)
+    log('gravada a previsão em', (len(prev) + 127) // 128, 'partes')
+    velho = antes('espaco.json') or {}
+    for k in ('kp', 'aurora', 'kpPrev', 'flares', 'manchas', 'protons', 'vento', 'campo', 'raiosx', 'escalas'):
+        if not sp.get(k) and velho.get(k): sp[k] = velho[k]; manter('NOAA SWPC', velho, k)
+    # o INMET repete na lista de amanhã os avisos já em vigor: fica um de cada
+    EVS[:] = list({v['id']: v for v in EVS}.values())
     EVS.sort(key=lambda v: (-v['severidade'], v['id']))
     dump('eventos.json', EVS)
     dump('sistemas.json', sistemas)
     dump('espaco.json', sp)
-    dump('meta.json', {'atualizadoEm': ISO, 'duracao_s': round(time.time() - t0), 'completa': SLOW, 'fontes': STATUS, 'eventos': len(EVS), 'estados': len(est), 'celulas': len(order),
+    dump('meta.json', {'atualizadoEm': ISO, 'duracao_s': round(time.time() - t0), 'completa': True, 'fontes': STATUS, 'eventos': len(EVS), 'estados': len(est), 'celulas': len(order),
                        'publicar': pub})
     log('pronto em', round(time.time() - t0), 's')
 
