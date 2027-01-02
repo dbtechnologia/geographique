@@ -10,7 +10,7 @@
    "local": "Pacífico Equatorial (região Niño 3.4)",
    "prio": 1,
    "resumo": "El Niño muito forte e perto do auge: na atualização de 28 de dezembro da NOAA/CPC, o índice semanal seguia em +2,6 °C na região Niño-3.4 e estava em +4,6 °C na Niño-1+2, junto à América do Sul, ante +5,3 °C uma semana antes. A OMM prevê o pico em janeiro.",
-   "papel": "Os números variam com a medida: a NOAA desconta o aquecimento médio dos trópicos (+2,3 °C na Niño-3.4 em novembro), e a OMM compara com a média de 1991–2020 (+3,2 °C). A OMM prevê +3,7 °C em janeiro e +2,8 °C em março. A NOAA dá mais de 81% de chance de El Niño forte a muito forte até jan–mar 2027 e 1 em 4 de um evento de intensidade histórica (índice relativo RONI de +2,5 °C ou mais) em nov–jan. No Brasil, o Painel El Niño indica, para dez–fev, chuva abaixo da média no Norte e no Nordeste e entre a normal e acima da média no Sul e em parte do Sudeste.",
+   "papel": "Os números variam com a medida: a NOAA desconta o aquecimento médio dos trópicos (+2,3 °C na Niño-3.4 em novembro), e a OMM compara com a média de 1991–2020 (+3,2 °C). A OMM prevê +3,7 °C em janeiro e +2,8 °C em março. A NOAA dá mais de 81% de chance de El Niño forte a muito forte até jan–mar 2027 e 1 em 4 de um evento de intensidade histórica (índice relativo RONI de +2,5 °C ou mais) em nov–jan. O Painel El Niño (INMET, INPE, ANA e outros) divide os 81% de jan–mar em 49% para forte e 32% para muito forte, com possível volta à neutralidade a partir de abr–jun. No Brasil, prevê para jan–mar chuva abaixo da média na maior parte do Norte e do Nordeste e acima da média no Sul, em grande parte do Sudeste e no sul e leste do Centro-Oeste.",
    "eventos": [
     {
      "data": "2026-06-11",
@@ -36,6 +36,11 @@
      "u": "https://wmo.int/media/news/exceptional-el-nino-nears-its-peak-impacts-will-persist-2027"
     },
     {
+     "data": "2026-12-30",
+     "texto": "Painel El Niño nº 7: 81% de chance de o fenômeno seguir forte a muito forte em jan–mar, com perda gradual de força depois.",
+     "u": "https://portal.inmet.gov.br/noticias/painel-el-ni%C3%B1o-boletim-de-dezembro-%C3%A9-divulgado"
+    },
+    {
      "data": "2027-01-14",
      "texto": "Próxima discussão mensal do CPC.",
      "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso_advisory/ensodisc.shtml"
@@ -59,8 +64,12 @@
      "u": "https://www.cpc.ncep.noaa.gov/products/analysis_monitoring/enso/roni/"
     },
     {
-     "n": "Painel El Niño nº 6, nov 2026 (INPE, INMET, ANA, Cemaden e outros)",
-     "u": "https://dataserver.cptec.inpe.br/dataserver_diptc/web/Painel-Elnino/2026-2027/Painel-El-Ni%C3%B1o-06-novembro-2026.pdf"
+     "n": "Painel El Niño nº 7, dez 2026 (INPE, INMET, ANA, Cemaden e outros)",
+     "u": "https://www.gov.br/ana/pt-br/sala-de-situacao/painel-el-nino/boletins/mensal-2026/painel-el-nino-07.pdf"
+    },
+    {
+     "n": "INMET — boletim de dezembro do Painel El Niño (30 dez 2026)",
+     "u": "https://portal.inmet.gov.br/noticias/painel-el-ni%C3%B1o-boletim-de-dezembro-%C3%A9-divulgado"
     },
     {
      "n": "NOAA CPC — discussão ENSO (nov 2026)",
@@ -84,7 +93,7 @@
      "PG"
     ]
    },
-   "verificado": "2026-12-29"
+   "verificado": "2027-01-02"
   },
   {
    "id": "seca-norte-nordeste",
@@ -96,7 +105,7 @@
    "local": "Norte e Nordeste do Brasil",
    "prio": 1,
    "resumo": "Em novembro, o Norte teve a seca mais severa do país, com seca extrema em 8% da região, e o Nordeste teve a maior área com seca, 97%. No Brasil, a área com seca passou de 66% para 67% (Monitor de Secas/ANA, 18 dez 2026).",
-   "papel": "A seca extrema cobre 26% do Acre, 25% de Pernambuco, 10% do Pará e 8% do Amazonas e do Piauí. No fim de novembro, os reservatórios do Nordeste tinham 43,1% da capacidade e 102 dos 389 açudes monitorados estavam abaixo de 20%. A ANA declarou escassez hídrica nos rios Purus (com o Acre e o Iaco) e Juruá até 28 de fevereiro de 2027, além do Tacutu e do Maú (Roraima) até abril. Com outra medida, o índice integrado do Cemaden, 1.594 municípios do país (28,6%) tinham alguma condição de seca em novembro, 43 deles severa. A previsão para dez–fev é de chuva abaixo da média nas duas regiões.",
+   "papel": "A seca extrema cobre 26% do Acre, 25% de Pernambuco, 10% do Pará e 8% do Amazonas e do Piauí. Em 24 de dezembro, os reservatórios do Nordeste tinham 41,0% da capacidade, ante 43,0% um mês antes, e 114 dos 415 açudes monitorados estavam abaixo de 20%. A ANA declarou escassez hídrica nos rios Purus (com o Acre e o Iaco) e Juruá até 28 de fevereiro de 2027, além do Tacutu e do Maú (Roraima) até abril. Com outra medida, o índice integrado do Cemaden, 1.594 municípios do país (28,6%) tinham alguma condição de seca em novembro, 43 deles severa. A previsão para jan–mar é de chuva abaixo da média na maior parte das duas regiões.",
    "eventos": [
     {
      "data": "2026-09-30",
@@ -126,6 +135,11 @@
      "data": "2026-12-18",
      "texto": "Mapa de novembro: seca extrema em 8% do Norte e em 26% do Acre, a mais severa do país.",
      "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/seca-se-intensifica-no-nordeste-e-norte-fenomeno-se-abranda-no-sudeste-e-permanece-estavel-no-centro-oeste-e-sul-segundo-monitor-de-secas"
+    },
+    {
+     "data": "2026-12-24",
+     "texto": "Reservatórios do Nordeste caem a 41,0% da capacidade; 114 açudes abaixo de 20%.",
+     "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/painel-el-nino-de-dezembro-indica-reducao-gradual-na-forca-do-fenomeno-no-comeco-de-2027-e-reservatorios-do-sin-no-maior-nivel-desde-2015"
     }
    ],
    "fontes": [
@@ -138,12 +152,12 @@
      "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/diretoria-colegiada-da-ana-aprova-agenda-regulatoria-202720132028-e-norma-de-saneamento"
     },
     {
-     "n": "ANA — 6ª edição do Painel El Niño (1 dez 2026)",
-     "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/ana-aponta-seca-grave-em-29-da-regiao-norte-e-reservatorios-do-sin-com-56-do-volume-util-na-6a-edicao-do-painel-el-nino-1"
+     "n": "ANA — 7ª edição do Painel El Niño (31 dez 2026)",
+     "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/painel-el-nino-de-dezembro-indica-reducao-gradual-na-forca-do-fenomeno-no-comeco-de-2027-e-reservatorios-do-sin-no-maior-nivel-desde-2015"
     },
     {
-     "n": "Painel El Niño nº 6 (PDF)",
-     "u": "https://dataserver.cptec.inpe.br/dataserver_diptc/web/Painel-Elnino/2026-2027/Painel-El-Ni%C3%B1o-06-novembro-2026.pdf"
+     "n": "Painel El Niño nº 7 (PDF)",
+     "u": "https://www.gov.br/ana/pt-br/sala-de-situacao/painel-el-nino/boletins/mensal-2026/painel-el-nino-07.pdf"
     },
     {
      "n": "Cemaden — secas e impactos no Brasil, novembro (3 dez 2026)",
@@ -164,7 +178,7 @@
      "Incêndio"
     ]
    },
-   "verificado": "2026-12-29"
+   "verificado": "2027-01-02"
   },
   {
    "id": "aquecimento-global",
@@ -226,7 +240,7 @@
      "u": "https://wmo.int/resources/publication-series/state-of-climate-update-cop/state-of-climate-update-cop31"
     }
    ],
-   "verificado": "2026-12-29"
+   "verificado": "2027-01-02"
   },
   {
    "id": "furacoes-atlantico-2026",
@@ -286,7 +300,7 @@
      -10
     ]
    },
-   "verificado": "2026-12-29"
+   "verificado": "2027-01-02"
   },
   {
    "id": "ozonio-antartico",
@@ -335,7 +349,7 @@
     }
    ],
    "liga": {},
-   "verificado": "2026-12-29"
+   "verificado": "2027-01-02"
   },
   {
    "id": "gelo-artico",
@@ -393,7 +407,7 @@
      180
     ]
    },
-   "verificado": "2026-12-29"
+   "verificado": "2027-01-02"
   },
   {
    "id": "gelo-antartico",
@@ -443,7 +457,7 @@
      180
     ]
    },
-   "verificado": "2026-12-29"
+   "verificado": "2027-01-02"
   }
  ],
  "org": [

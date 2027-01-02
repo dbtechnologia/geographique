@@ -1,5 +1,5 @@
 {
- "revisado": "2026-12-29",
+ "revisado": "2027-01-02",
  "itens": [
   {
    "n": "NOAA CPC — discussão ENSO, dezembro",
@@ -7,7 +7,7 @@
    "nivel": 1,
    "tema": "Clima e El Niño",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-12-10"
   },
   {
@@ -16,7 +16,7 @@
    "nivel": 2,
    "tema": "Clima e El Niño",
    "citada_por": "NOAA CPC — discussão ENSO",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -35,7 +35,7 @@
    "nivel": 2,
    "tema": "Clima e El Niño",
    "citada_por": "The Watchers",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-12-17"
   },
   {
@@ -64,7 +64,7 @@
    "nivel": 1,
    "tema": "Clima e El Niño",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-12-09",
    "nota": "A página traz dois valores para o Niño 3.4 de novembro (3,30 e 3,21 °C); o site usa os da NOAA."
   },
@@ -94,7 +94,7 @@
    "nivel": 1,
    "tema": "Clima e El Niño",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-11-09"
   },
   {
@@ -105,7 +105,8 @@
    "citada_por": "",
    "lida": "2026-12-29",
    "publicada": "2026-11",
-   "nota": "Lido na cópia publicada pelo INPE em gov.br."
+   "nota": "Lido na cópia publicada pelo INPE em gov.br.",
+   "fixa": true
   },
   {
    "n": "ANA — 6ª edição do Painel El Niño",
@@ -114,7 +115,8 @@
    "tema": "Seca no Brasil",
    "citada_por": "",
    "lida": "2026-12-29",
-   "publicada": "2026-12-01"
+   "publicada": "2026-12-01",
+   "fixa": true
   },
   {
    "n": "ANA — boletins mensais do Painel El Niño",
@@ -122,7 +124,7 @@
    "nivel": 2,
    "tema": "Seca no Brasil",
    "citada_por": "ANA — 6ª edição do Painel El Niño",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-12-01"
   },
   {
@@ -152,7 +154,7 @@
    "nivel": 1,
    "tema": "Ozônio",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-12-14"
   },
   {
@@ -161,7 +163,7 @@
    "nivel": 1,
    "tema": "Ozônio",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-11-09"
   },
   {
@@ -170,7 +172,7 @@
    "nivel": 2,
    "tema": "Ozônio",
    "citada_por": "OMM — buraco de ozônio de 2026 se fecha",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-12-07"
   },
   {
@@ -189,7 +191,7 @@
    "nivel": 2,
    "tema": "Ozônio",
    "citada_por": "OMM — buraco de ozônio de 2026 se fecha",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -220,7 +222,7 @@
    "nivel": 1,
    "tema": "Gelo marinho",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-12-08"
   },
   {
@@ -229,7 +231,7 @@
    "nivel": 1,
    "tema": "Gelo marinho",
    "citada_por": "",
-   "lida": "2026-12-27",
+   "lida": "2027-01-02",
    "publicada": "2026-09-23",
    "fixa": true
   },
@@ -279,7 +281,7 @@
    "nivel": 2,
    "tema": "Gelo marinho",
    "citada_por": "NSIDC — análise de novembro",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -298,7 +300,7 @@
    "nivel": 2,
    "tema": "Gelo marinho",
    "citada_por": "Carbon Brief — 3º menor pico antártico",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -317,7 +319,7 @@
    "nivel": 1,
    "tema": "Furacões",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-12-28"
   },
   {
@@ -386,7 +388,7 @@
    "nivel": 1,
    "tema": "Dados coletados",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -395,7 +397,7 @@
    "nivel": 1,
    "tema": "Dados coletados",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -404,7 +406,7 @@
    "nivel": 1,
    "tema": "Dados coletados",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -413,7 +415,7 @@
    "nivel": 1,
    "tema": "Dados coletados",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -422,7 +424,7 @@
    "nivel": 1,
    "tema": "Dados coletados",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -431,7 +433,7 @@
    "nivel": 1,
    "tema": "Dados coletados",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -440,7 +442,7 @@
    "nivel": 1,
    "tema": "Dados coletados",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -449,7 +451,7 @@
    "nivel": 1,
    "tema": "Dados coletados",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-12-16"
   },
   {
@@ -509,7 +511,7 @@
    "nivel": 1,
    "tema": "Fenômenos",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-12-16"
   },
   {
@@ -537,7 +539,7 @@
    "nivel": 1,
    "tema": "Órgãos",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -546,7 +548,7 @@
    "nivel": 1,
    "tema": "Órgãos",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -564,7 +566,7 @@
    "nivel": 1,
    "tema": "Órgãos",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -582,7 +584,7 @@
    "nivel": 1,
    "tema": "Órgãos",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -591,7 +593,7 @@
    "nivel": 1,
    "tema": "Órgãos",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -600,7 +602,7 @@
    "nivel": 1,
    "tema": "Órgãos",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -609,7 +611,7 @@
    "nivel": 1,
    "tema": "Órgãos",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -618,7 +620,7 @@
    "nivel": 1,
    "tema": "Órgãos",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -645,7 +647,7 @@
    "nivel": 1,
    "tema": "Órgãos",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -654,7 +656,7 @@
    "nivel": 1,
    "tema": "Órgãos",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -663,7 +665,7 @@
    "nivel": 1,
    "tema": "Órgãos",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -672,7 +674,7 @@
    "nivel": 1,
    "tema": "Órgãos",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-12-23"
   },
   {
@@ -681,7 +683,7 @@
    "nivel": 1,
    "tema": "Órgãos",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-11-24"
   },
   {
@@ -690,7 +692,7 @@
    "nivel": 1,
    "tema": "Órgãos",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -717,7 +719,7 @@
    "nivel": 1,
    "tema": "Órgãos",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": ""
   },
   {
@@ -783,7 +785,7 @@
    "nivel": 1,
    "tema": "Clima e El Niño",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-12-28"
   },
   {
@@ -792,7 +794,7 @@
    "nivel": 1,
    "tema": "Clima e El Niño",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-12-22",
    "fixa": true
   },
@@ -862,7 +864,7 @@
    "nivel": 1,
    "tema": "Seca no Brasil",
    "citada_por": "",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-12-18",
    "fixa": true
   },
@@ -902,7 +904,7 @@
    "nivel": 2,
    "tema": "Furacões",
    "citada_por": "NHC",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-11-24",
    "fixa": true
   },
@@ -932,7 +934,7 @@
    "nivel": 2,
    "tema": "Clima e El Niño",
    "citada_por": "OMM — recordes de temperatura em novembro",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-12-09",
    "fixa": true
   },
@@ -942,7 +944,7 @@
    "nivel": 2,
    "tema": "Clima e El Niño",
    "citada_por": "OMM — recordes de temperatura em novembro",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-12-10",
    "fixa": true
   },
@@ -962,7 +964,7 @@
    "nivel": 2,
    "tema": "Clima e El Niño",
    "citada_por": "Cemaden",
-   "lida": "2026-12-29",
+   "lida": "2027-01-02",
    "publicada": "2026-12-28",
    "fixa": true
   },
@@ -974,6 +976,66 @@
    "citada_por": "busca de conferência",
    "lida": "2026-12-29",
    "publicada": "2026-10-27",
+   "fixa": true
+  },
+  {
+   "n": "ANA — 7ª edição do Painel El Niño",
+   "u": "https://www.gov.br/ana/pt-br/assuntos/noticias-e-eventos/noticias/painel-el-nino-de-dezembro-indica-reducao-gradual-na-forca-do-fenomeno-no-comeco-de-2027-e-reservatorios-do-sin-no-maior-nivel-desde-2015",
+   "nivel": 1,
+   "tema": "Clima e El Niño",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-31",
+   "fixa": true
+  },
+  {
+   "n": "Painel El Niño nº 7 (PDF)",
+   "u": "https://www.gov.br/ana/pt-br/sala-de-situacao/painel-el-nino/boletins/mensal-2026/painel-el-nino-07.pdf",
+   "nivel": 1,
+   "tema": "Clima e El Niño",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-30",
+   "fixa": true
+  },
+  {
+   "n": "INMET — boletim de dezembro do Painel El Niño",
+   "u": "https://portal.inmet.gov.br/noticias/painel-el-ni%C3%B1o-boletim-de-dezembro-%C3%A9-divulgado",
+   "nivel": 1,
+   "tema": "Clima e El Niño",
+   "citada_por": "",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-30",
+   "fixa": true
+  },
+  {
+   "n": "Resolução ANA nº 311/2026 — escassez nos rios Tacutu e Maú",
+   "u": "https://www.gov.br/ana/pt-br/legislacao/resolucoes/resolucoes-regulatorias/2026/311",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "ANA — 7ª edição do Painel El Niño",
+   "lida": "2027-01-02",
+   "publicada": "2026-11-10",
+   "fixa": true
+  },
+  {
+   "n": "Resolução ANA nº 315/2026 — escassez nos rios Purus e Juruá",
+   "u": "https://www.gov.br/ana/pt-br/legislacao/resolucoes/resolucoes-regulatorias/2026/315",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "ANA — 7ª edição do Painel El Niño",
+   "lida": "",
+   "publicada": "",
+   "fixa": true
+  },
+  {
+   "n": "OMM — perspectiva sazonal global, jan–mar 2027",
+   "u": "https://wmo.int/ar/node/39390",
+   "nivel": 2,
+   "tema": "Clima e El Niño",
+   "citada_por": "OMM — El Niño perto do pico",
+   "lida": "2027-01-02",
+   "publicada": "2026-12-22",
    "fixa": true
   }
  ]
